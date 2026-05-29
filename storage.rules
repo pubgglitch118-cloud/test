@@ -1,0 +1,375 @@
+-- ══════════════════════════════════════════════════════════════════════
+-- TENVORA — SUBSCRIPTION SYSTEM UPGRADE
+-- Run this ONCE in Supabase SQL Editor AFTER SETUP_FRESH.sql
+--
+-- Adds:
+--   1) Billing cycle (monthly / yearly) + annual plans
+--   2) Subscription duration + expiry countdown (started_at / expires_at)
+--   3) ONE active subscription per user (no duplicates)
+--   4) Auto-expire when the countdown ends -> user must subscribe again
+--   5) Admin pause/resume that freezes & restores remaining time
+-- ══════════════════════════════════════════════════════════════════════
+
+create extension if not exists pgcrypto;
+
+-- ─────────────────────────────────────────────────────────────
+-- 1) PLAN SETTINGS: add billing cycle + duration
+-- ─────────────────────────────────────────────────────────────
+alter table public.plan_settings
+  add column if not exists billing_cycle text not null default 'monthly',
+  add column if not exists duration_days integer not null default 30;
+
+-- relax the old key check so we can add yearly plan keys
+alter table public.plan_settings drop constraint if exists plan_settings_key_check;
+-- drop-then-add so the script is safe to re-run (idempotent)
+alter table public.plan_settings drop constraint if exists plan_settings_billing_cycle_check;
+alter table public.plan_settings
+  add constraint plan_settings_billing_cycle_check
+  check (billing_cycle in ('monthly', 'yearly'));
+
+-- make sure existing (monthly) plans have correct duration
+update public.plan_settings
+   set billing_cycle = 'monthly', duration_days = 30
+ where billing_cycle is null or duration_days is null or duration_days = 0;
+
+-- ─────────────────────────────────────────────────────────────
+-- 2) ANNUAL PLANS  (yearly = ~10 months price → 2 months free)
+-- ─────────────────────────────────────────────────────────────
+insert into public.plan_settings (key, name, description, amount_egp, features, is_featured, is_active, billing_cycle, duration_days)
+values
+  ('starter_yearly',    'Starter (Yearly)',    'Perfect for beginners — billed yearly.',           1990,  '["1 Social Channel","AI Strategy","5 Videos/Month","Basic Scripts","Comment Reply","2 Months Free"]'::jsonb,  false, true, 'yearly', 365),
+  ('growth_yearly',     'Growth (Yearly)',     'For serious creators — billed yearly.',            4990,  '["3 Channels","Advanced AI","20 Videos/Month","Hook Scripts","Comment Reply","DM Reply","Analytics","2 Months Free"]'::jsonb, false, true, 'yearly', 365),
+  ('pro_yearly',        'Pro (Yearly)',        'Full AI power — billed yearly.',                   8990,  '["Unlimited Channels","Premium AI","50 Videos/Month","Viral Hooks","Full Reply","Analytics","Auto-Publish","Priority Support","2 Months Free"]'::jsonb, true,  true, 'yearly', 365),
+  ('enterprise_yearly', 'Enterprise (Yearly)', 'Custom solutions — billed yearly.',                19990, '["Unlimited Everything","Custom AI","Unlimited Videos","Brand Voice","Full Automation","White-Label","API","Account Manager","2 Months Free"]'::jsonb, false, true, 'yearly', 365)
+on conflict (key) do update
+  set name = excluded.name,
+      description = excluded.description,
+      amount_egp = excluded.amount_egp,
+      features = excluded.features,
+      is_featured = excluded.is_featured,
+      is_active = excluded.is_active,
+      billing_cycle = excluded.billing_cycle,
+      duration_days = excluded.duration_days;
+
+-- ─────────────────────────────────────────────────────────────
+-- 3) SUBSCRIPTIONS: add lifecycle / countdown columns
+-- ─────────────────────────────────────────────────────────────
+alter table public.subscriptions
+  add column if not exists billing_cycle text not null default 'monthly',
+  add column if not exists duration_days integer not null default 30,
+  add column if not exists started_at timestamptz,     -- when it became active
+  add column if not exists expires_at timestamptz,      -- countdown target
+  add column if not exists remaining_seconds bigint,    -- frozen time while paused
+  add column if not exists paused_at timestamptz;
+
+-- relax plan_key check so yearly plan keys (e.g. pro_yearly) are allowed
+alter table public.subscriptions drop constraint if exists subscriptions_plan_key_check;
+
+-- allow the new "expired" status
+alter table public.subscriptions drop constraint if exists subscriptions_status_check;
+alter table public.subscriptions
+  add constraint subscriptions_status_check
+  check (status in ('pending_payment','pending_review','approved','rejected','needs_contact','paused','expired'));
+
+create index if not exists idx_subscriptions_status_expires
+  on public.subscriptions(status, expires_at);
+
+-- ══════════════════════════════════════════════════════════════
+-- 4) ONE LIVE SUBSCRIPTION PER USER
+-- A user may only have ONE subscription that is "occupying" a slot.
+-- Occupying statuses = anything not finished:
+--   pending_payment, pending_review, approved, needs_contact, paused
+-- Finished statuses (can re-subscribe) = rejected, expired
+-- ══════════════════════════════════════════════════════════════
+-- Clean potential existing duplicates first (keep the newest live one).
+with ranked as (
+  select id,
+         row_number() over (partition by user_id order by created_at desc) as rn
+    from public.subscriptions
+   where status in ('pending_payment','pending_review','approved','needs_contact','paused')
+)
+update public.subscriptions s
+   set status = 'expired'
+  from ranked r
+ where s.id = r.id and r.rn > 1;
+
+drop index if exists uniq_one_live_subscription_per_user;
+create unique index uniq_one_live_subscription_per_user
+  on public.subscriptions(user_id)
+  where status in ('pending_payment','pending_review','approved','needs_contact','paused');
+
+-- ══════════════════════════════════════════════════════════════
+-- 5) AUTO-EXPIRE FUNCTION (countdown reached zero)
+-- ══════════════════════════════════════════════════════════════
+create or replace function public.expire_due_subscriptions()
+returns integer
+language plpgsql security definer set search_path = public
+as $$
+declare affected int;
+begin
+  with done as (
+    update public.subscriptions
+       set status = 'expired', updated_at = now()
+     where status = 'approved'
+       and expires_at is not null
+       and expires_at <= now()
+    returning id, user_id, status
+  )
+  insert into public.subscription_activity_log
+        (subscription_id, user_id, action, previous_status, new_status, note)
+  select id, user_id, 'expired', 'approved', 'expired', 'Auto-expired: countdown ended'
+    from done;
+
+  get diagnostics affected = row_count;
+  return affected;
+end;
+$$;
+
+-- ══════════════════════════════════════════════════════════════
+-- 6) APPROVE / ACTIVATE  (admin) — starts the countdown
+-- ══════════════════════════════════════════════════════════════
+create or replace function public.activate_subscription(p_subscription_id uuid, p_note text default null)
+returns public.subscriptions
+language plpgsql security definer set search_path = public
+as $$
+declare
+  v_sub public.subscriptions%rowtype;
+  v_days int;
+begin
+  if not public.is_admin() then raise exception 'FORBIDDEN'; end if;
+
+  select * into v_sub from public.subscriptions where id = p_subscription_id for update;
+  if not found then raise exception 'NOT_FOUND'; end if;
+
+  v_days := coalesce(nullif(v_sub.duration_days, 0), 30);
+
+  update public.subscriptions
+     set status = 'approved',
+         started_at = now(),
+         expires_at = now() + (v_days || ' days')::interval,
+         remaining_seconds = null,
+         paused_at = null,
+         activated_at = now(),
+         admin_note = coalesce(p_note, admin_note),
+         reviewed_at = now(),
+         reviewed_by = auth.uid(),
+         updated_at = now()
+   where id = p_subscription_id
+   returning * into v_sub;
+
+  insert into public.subscription_activity_log
+        (subscription_id, user_id, action, previous_status, new_status, note, actor_user_id)
+  values (v_sub.id, v_sub.user_id, 'approved', 'pending_review', 'approved',
+          coalesce(p_note,'Activated, countdown started'), auth.uid());
+
+  return v_sub;
+end;
+$$;
+
+-- ══════════════════════════════════════════════════════════════
+-- 7) PAUSE  (admin) — freezes the countdown (saves remaining secs)
+-- ══════════════════════════════════════════════════════════════
+create or replace function public.pause_subscription(p_subscription_id uuid)
+returns public.subscriptions
+language plpgsql security definer set search_path = public
+as $$
+declare v_sub public.subscriptions%rowtype;
+begin
+  if not public.is_admin() then raise exception 'FORBIDDEN'; end if;
+
+  select * into v_sub from public.subscriptions where id = p_subscription_id for update;
+  if not found then raise exception 'NOT_FOUND'; end if;
+  if v_sub.status <> 'approved' then
+    raise exception 'INVALID_STATE: only an active (approved) subscription can be paused';
+  end if;
+
+  update public.subscriptions
+     set status = 'paused',
+         paused_at = now(),
+         remaining_seconds = greatest(0, extract(epoch from (expires_at - now()))::bigint),
+         updated_at = now()
+   where id = p_subscription_id
+   returning * into v_sub;
+
+  insert into public.subscription_activity_log
+        (subscription_id, user_id, action, previous_status, new_status, note, actor_user_id)
+  values (v_sub.id, v_sub.user_id, 'paused', 'approved', 'paused',
+          'Paused; remaining seconds frozen: ' || coalesce(v_sub.remaining_seconds,0), auth.uid());
+
+  return v_sub;
+end;
+$$;
+
+-- ══════════════════════════════════════════════════════════════
+-- 8) RESUME  (admin) — continues countdown from where it stopped
+-- ══════════════════════════════════════════════════════════════
+create or replace function public.resume_subscription(p_subscription_id uuid)
+returns public.subscriptions
+language plpgsql security definer set search_path = public
+as $$
+declare v_sub public.subscriptions%rowtype;
+begin
+  if not public.is_admin() then raise exception 'FORBIDDEN'; end if;
+
+  select * into v_sub from public.subscriptions where id = p_subscription_id for update;
+  if not found then raise exception 'NOT_FOUND'; end if;
+  if v_sub.status <> 'paused' then
+    raise exception 'INVALID_STATE: subscription is not paused';
+  end if;
+
+  update public.subscriptions
+     set status = 'approved',
+         expires_at = now() + (coalesce(remaining_seconds,0) || ' seconds')::interval,
+         paused_at = null,
+         remaining_seconds = null,
+         updated_at = now()
+   where id = p_subscription_id
+   returning * into v_sub;
+
+  insert into public.subscription_activity_log
+        (subscription_id, user_id, action, previous_status, new_status, note, actor_user_id)
+  values (v_sub.id, v_sub.user_id, 'resumed', 'paused', 'approved', 'Resumed; countdown continues', auth.uid());
+
+  return v_sub;
+end;
+$$;
+
+-- ══════════════════════════════════════════════════════════════
+-- 9) EXTEND / SHORTEN duration (admin) — add or remove days
+-- ══════════════════════════════════════════════════════════════
+create or replace function public.extend_subscription(p_subscription_id uuid, p_days int)
+returns public.subscriptions
+language plpgsql security definer set search_path = public
+as $$
+declare v_sub public.subscriptions%rowtype;
+begin
+  if not public.is_admin() then raise exception 'FORBIDDEN'; end if;
+
+  update public.subscriptions
+     set expires_at = greatest(now(), coalesce(expires_at, now())) + (p_days || ' days')::interval,
+         status = case when status = 'expired' then 'approved' else status end,
+         started_at = coalesce(started_at, now()),
+         updated_at = now()
+   where id = p_subscription_id
+   returning * into v_sub;
+
+  if not found then raise exception 'NOT_FOUND'; end if;
+
+  insert into public.subscription_activity_log
+        (subscription_id, user_id, action, previous_status, new_status, note, actor_user_id)
+  values (v_sub.id, v_sub.user_id, 'extended', v_sub.status, v_sub.status,
+          'Duration changed by ' || p_days || ' days', auth.uid());
+
+  return v_sub;
+end;
+$$;
+
+-- ══════════════════════════════════════════════════════════════
+-- 10) CREATE SUBSCRIPTION (user) — enforces single live subscription
+--     Returns existing live one if any, else creates pending_payment.
+-- ══════════════════════════════════════════════════════════════
+create or replace function public.create_subscription(p_plan_key text)
+returns public.subscriptions
+language plpgsql security definer set search_path = public
+as $$
+declare
+  v_uid  uuid := auth.uid();
+  v_plan public.plan_settings%rowtype;
+  v_sub  public.subscriptions%rowtype;
+  v_prof public.profiles%rowtype;
+  v_has_live boolean := false;
+begin
+  if v_uid is null then raise exception 'AUTH_REQUIRED'; end if;
+
+  perform public.expire_due_subscriptions();
+
+  -- already has a live subscription? (single subscription rule)
+  select * into v_sub
+    from public.subscriptions
+   where user_id = v_uid
+     and status in ('pending_payment','pending_review','approved','needs_contact','paused')
+   order by created_at desc
+   limit 1;
+  v_has_live := found;
+
+  select * into v_plan from public.plan_settings where key = p_plan_key and is_active = true;
+  if not found then raise exception 'PLAN_NOT_FOUND'; end if;
+
+  if v_has_live then
+    -- An un-paid pending_payment (no receipt yet) can switch plan/cycle freely.
+    if v_sub.status = 'pending_payment' and v_sub.receipt_path is null then
+      update public.subscriptions
+         set plan_key = v_plan.key,
+             plan_name = v_plan.name,
+             amount_egp = v_plan.amount_egp,
+             billing_cycle = coalesce(v_plan.billing_cycle,'monthly'),
+             duration_days = coalesce(nullif(v_plan.duration_days,0),30),
+             updated_at = now()
+       where id = v_sub.id
+       returning * into v_sub;
+      return v_sub;
+    end if;
+    -- Anything already submitted/active blocks a second subscription.
+    raise exception 'ALREADY_SUBSCRIBED';
+  end if;
+
+  select * into v_prof from public.profiles where user_id = v_uid;
+
+  insert into public.subscriptions
+        (user_id, user_email, user_name, plan_key, plan_name, amount_egp,
+         billing_cycle, duration_days, status, updated_at)
+  values (v_uid, coalesce(v_prof.email,''), coalesce(v_prof.full_name,''),
+          v_plan.key, v_plan.name, v_plan.amount_egp,
+          coalesce(v_plan.billing_cycle,'monthly'), coalesce(nullif(v_plan.duration_days,0),30),
+          'pending_payment', now())
+  returning * into v_sub;
+
+  return v_sub;
+end;
+$$;
+
+-- ══════════════════════════════════════════════════════════════
+-- 11) MY CURRENT SUBSCRIPTION (user) — with live remaining seconds
+-- ══════════════════════════════════════════════════════════════
+create or replace function public.my_current_subscription()
+returns table (
+  id uuid, plan_key text, plan_name text, amount_egp integer,
+  billing_cycle text, status text, started_at timestamptz, expires_at timestamptz,
+  remaining_seconds bigint, admin_note text
+)
+language plpgsql security definer set search_path = public
+as $$
+begin
+  perform public.expire_due_subscriptions();
+  return query
+  select s.id, s.plan_key, s.plan_name, s.amount_egp, s.billing_cycle, s.status,
+         s.started_at, s.expires_at,
+         case
+           when s.status = 'paused'   then s.remaining_seconds
+           when s.status = 'approved' then greatest(0, extract(epoch from (s.expires_at - now()))::bigint)
+           else null
+         end as remaining_seconds,
+         s.admin_note
+    from public.subscriptions s
+   where s.user_id = auth.uid()
+     and s.status in ('pending_payment','pending_review','approved','needs_contact','paused')
+   order by s.created_at desc
+   limit 1;
+end;
+$$;
+
+-- ══════════════════════════════════════════════════════════════
+-- 12) Grants + Realtime + Optional cron
+-- ══════════════════════════════════════════════════════════════
+grant execute on function public.expire_due_subscriptions()        to authenticated;
+grant execute on function public.activate_subscription(uuid, text)  to authenticated;
+grant execute on function public.pause_subscription(uuid)           to authenticated;
+grant execute on function public.resume_subscription(uuid)          to authenticated;
+grant execute on function public.extend_subscription(uuid, int)     to authenticated;
+grant execute on function public.create_subscription(text)          to authenticated;
+grant execute on function public.my_current_subscription()          to authenticated;
+
+-- Auto-expire every minute (requires pg_cron — enable in Database > Extensions).
+-- create extension if not exists pg_cron;
+-- select cron.schedule('tenvora-expire-subscriptions', '* * * * *',
+--   $$ select public.expire_due_subscriptions(); $$);

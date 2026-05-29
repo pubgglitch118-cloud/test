@@ -1,0 +1,888 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Tenvora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tenvora-ui.css">
+<style>
+body{margin:0;min-height:100vh;font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);padding:14px}
+[data-lang=ar]{font-family:'Noto Sans Arabic',sans-serif}
+.pg{width:min(1400px,100%);margin:0 auto;display:grid;gap:14px}
+.card,.hdr,.metric{background:var(--sf);backdrop-filter:var(--glass);border:1px solid var(--bd);border-radius:var(--r5);box-shadow:var(--sh)}
+.hdr{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hdr-brand{display:inline-flex;align-items:center;gap:8px;font-weight:800}
+.hdr-brand .nd{width:8px;height:8px;border-radius:50%;background:var(--g1);box-shadow:0 0 10px var(--n1)}
+.hdr-act{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{min-height:38px;padding:0 14px;border-radius:var(--r2);border:1px solid var(--bd);background:var(--cd);color:var(--tx);font:inherit;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;transition:all .3s}
+.chip:hover{border-color:var(--bh);background:var(--gw1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:0 16px;border-radius:var(--r3);font:inherit;font-weight:700;font-size:12px;cursor:pointer;text-decoration:none;transition:all .3s var(--e1)}
+.bp{border:none;background:var(--g1);color:#fff}.bp:hover{box-shadow:0 6px 18px rgba(99,102,241,.2)}
+.bs2{border:1px solid var(--bd);background:var(--cd);color:var(--tx)}.bs2:hover{border-color:var(--bh)}
+.bw{border:none;background:linear-gradient(135deg,var(--wr),#D97706);color:#fff}
+.bd2{border:none;background:linear-gradient(135deg,var(--er),#B91C1C);color:#fff}
+.bk{border:none;background:var(--g3);color:#fff}
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.metric{padding:16px}.metric .label{color:var(--tx3);font-size:12px}.metric .value{font-size:1.6rem;font-weight:800;margin-top:6px;font-family:'Space Grotesk',sans-serif}
+.card{padding:18px}
+h3{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin:0 0 8px}
+.muted{color:var(--tx3);line-height:1.7;font-size:12px}
+.toolbar{display:grid;grid-template-columns:1.4fr .7fr .7fr auto;gap:10px;align-items:center}
+.inp,select,textarea{width:100%;border:1px solid var(--bd);background:var(--inp);color:var(--tx);outline:none;padding:0 12px;font:inherit;font-size:12px;border-radius:var(--r3)}
+.inp,select{min-height:42px}
+.inp:focus,select:focus,textarea:focus{border-color:var(--n1);box-shadow:0 0 0 2px rgba(99,102,241,.06)}
+textarea{min-height:80px;padding:10px 12px;resize:vertical}
+.main-grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:14px}
+.subs-list{display:grid;gap:8px;max-height:700px;overflow:auto;padding-right:4px}
+.sub-item{padding:14px;border:1px solid var(--bd);border-radius:var(--r4);background:rgba(255,255,255,.02);cursor:pointer;transition:.2s}
+.sub-item:hover,.sub-item.active{border-color:var(--bh);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.sub-email{font-weight:800;font-size:13px}
+.st-badge{padding:4px 9px;border-radius:var(--rf);font-size:10px;font-weight:700}
+.st-badge.pending_review,.st-badge.pending_payment{background:rgba(245,158,11,.1);color:var(--wr)}
+.st-badge.approved{background:rgba(16,185,129,.1);color:var(--ck)}
+.st-badge.rejected{background:rgba(239,68,68,.1);color:var(--er)}
+.st-badge.needs_contact{background:rgba(139,92,246,.12);color:#C4B5FD}
+.st-badge.paused{background:rgba(148,163,184,.12);color:#94A3B8}
+.detail-grid{display:grid;grid-template-columns:1fr 320px;gap:14px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-card{padding:12px;border:1px solid var(--bd);border-radius:var(--r3);background:rgba(255,255,255,.02)}
+.info-card .label{color:var(--tx3);font-size:11px}.info-card .value{margin-top:4px;font-weight:700;font-size:12px;word-break:break-word}
+.history-item,.log-item{padding:12px;border:1px solid var(--bd);border-radius:var(--r3);background:rgba(255,255,255,.02);margin-bottom:6px}
+.receipt-box{display:grid;gap:10px}
+.receipt-preview{border:1px solid var(--bd);border-radius:var(--r4);overflow:hidden;min-height:180px;background:rgba(255,255,255,.02);display:grid;place-items:center}
+.receipt-preview img{max-width:100%;max-height:300px;display:block}
+.receipt-ph{color:var(--tx3);padding:16px;text-align:center;line-height:1.7;font-size:12px}
+.action-panel{display:grid;gap:10px;margin-top:14px}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plans-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.plan-card{padding:12px;border:1px solid var(--bd);border-radius:var(--r3);background:rgba(255,255,255,.02);display:grid;gap:10px}
+.plan-card textarea{min-height:70px}
+.log-list,.history-list{display:grid;gap:8px;max-height:300px;overflow:auto;padding-right:4px}
+.support-grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:14px}
+.threads-list{display:grid;gap:8px;max-height:560px;overflow:auto;padding-right:4px;margin-top:12px}
+.thread-item{padding:12px;border:1px solid var(--bd);border-radius:var(--r4);background:rgba(255,255,255,.02);cursor:pointer;transition:.2s}
+.thread-item:hover,.thread-item.active{border-color:var(--bh);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.thread-title{font-weight:800;font-size:12px}
+.thread-preview{color:var(--tx3);margin-top:6px;line-height:1.6;font-size:11px}
+.chat-shell{display:grid;grid-template-rows:auto 1fr auto;gap:10px;min-height:560px}
+.chat-messages{border:1px solid var(--bd);border-radius:var(--r4);background:rgba(255,255,255,.02);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.chat-row{display:flex;gap:8px;align-items:flex-end;max-width:80%}
+.chat-row.user{margin-inline-start:auto;flex-direction:row-reverse}
+.chat-row.system{align-self:center;justify-content:center;max-width:min(100%,600px)}
+.chat-avatar{width:34px;height:34px;border-radius:var(--r2);display:grid;place-items:center;background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(139,92,246,.12));border:1px solid var(--bd);flex:0 0 34px;font-size:.8rem}
+.chat-bubble{background:rgba(255,255,255,.03);border:1px solid var(--bd);border-radius:var(--r3);padding:10px 12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;font-size:12px}
+.chat-row.user .chat-bubble{background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(139,92,246,.1))}
+.chat-row.system .chat-bubble{text-align:center;border-style:dashed;color:var(--tx3)}
+.chat-time{display:block;margin-top:6px;font-size:10px;color:var(--tx3)}
+.chat-empty{color:var(--tx3);line-height:1.7;text-align:center;padding:24px;font-size:12px}
+.reply-wrap{display:grid;gap:8px}
+.reply-wrap textarea{min-height:80px}
+.thread-badge{font-size:10px;padding:4px 8px;border-radius:var(--rf);background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.1);color:var(--n1)}
+.msg{padding:10px 12px;border-radius:var(--r3);display:none;font-size:12px}
+.msg.show{display:block}
+.msg.ok{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.12);color:var(--ck)}
+.msg.err{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.12);color:var(--er)}
+.modal{position:fixed;inset:0;background:rgba(7,8,13,.8);backdrop-filter:blur(10px);display:none;place-items:center;z-index:9999;padding:16px}
+.modal.show{display:grid}
+.modal-card{width:min(100%,1000px);max-height:88vh;overflow:auto;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r5);box-shadow:var(--sh);padding:16px}
+.modal-card img{width:100%;height:auto;border-radius:var(--r4)}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+@media(max-width:1100px){.toolbar{grid-template-columns:1fr 1fr}.main-grid,.detail-grid,.support-grid,.plans-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.info-grid{grid-template-columns:1fr}.btn-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.metrics{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}}
+</style></head><body>
+<div class="tv-bg"><i class="orb"></i><i class="orb"></i><i class="orb"></i><i class="dots"></i><i class="pgrid"></i><i class="nline"></i><i class="nline"></i><i class="nline"></i><i class="nline"></i><i class="nline"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i></div>
+
+<div class="pg">
+<div class="hdr"><div class="hdr-brand"><span>Tenvora</span><span class="nd"></span><span id="adminBrandLabel">Admin</span></div>
+<div class="hdr-act"><div class="chip" id="adminChip">Admin</div><a class="chip" href="../dashboard/index.html" id="userDashBtn">Dashboard</a><a class="chip" href="../contact/index.html" id="supportBtn">Support</a><button class="chip" id="logoutBtn">Logout</button></div></div>
+
+<div class="metrics" id="metricsWrap">
+<div class="metric"><div class="label">Pending</div><div class="value" id="metricPending">0</div></div>
+<div class="metric"><div class="label">Approved</div><div class="value" id="metricApproved">0</div></div>
+<div class="metric"><div class="label">Rejected</div><div class="value" id="metricRejected">0</div></div>
+<div class="metric"><div class="label">Contact</div><div class="value" id="metricContact">0</div></div>
+<div class="metric"><div class="label">Active</div><div class="value" id="metricActiveUsers">0</div></div>
+<div class="metric"><div class="label">Rating</div><div class="value" id="metricAvgRating">0.0★</div></div>
+<div class="metric"><div class="label">Ratings</div><div class="value" id="metricRatingsCount">0</div></div>
+</div>
+
+<div class="card"><div class="toolbar"><input class="inp" id="searchInput" placeholder="Search..."><select id="statusFilter"><option value="all">All</option><option value="pending_review">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="needs_contact">Contact</option><option value="paused">Paused</option></select><select id="logFilter"><option value="all">All logs</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><button class="btn bs2" id="refreshBtn">Refresh</button></div></div>
+
+<div class="main-grid">
+<div class="card"><h3>Subscriptions</h3><div class="muted">Search clients by email.</div><div class="subs-list" id="subscriptionsList"></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">Details</h3><div class="st-badge" id="detailStatus">—</div></div>
+<div class="msg" id="detailMsg"></div>
+<div id="detailsEmpty" class="muted">Select a subscription to review.</div>
+<div id="detailsWrap" style="display:none">
+<div class="detail-grid">
+<div><div class="info-grid"><div class="info-card"><div class="label">Name</div><div class="value" id="detailName"></div></div><div class="info-card"><div class="label">Email</div><div class="value" id="detailEmail"></div></div><div class="info-card"><div class="label">Username</div><div class="value" id="detailUsername"></div></div><div class="info-card"><div class="label">Plan</div><div class="value" id="detailPlan"></div></div><div class="info-card"><div class="label">Amount</div><div class="value" id="detailAmount"></div></div><div class="info-card"><div class="label">Created</div><div class="value" id="detailCreatedAt"></div></div><div class="info-card"><div class="label">Reviewed</div><div class="value" id="detailReviewedAt"></div></div><div class="info-card"><div class="label">Receipt at</div><div class="value" id="detailReceiptAt"></div></div></div>
+<div class="action-panel"><textarea id="adminNoteInput" placeholder="Note..."></textarea><div class="btn-grid"><button class="btn bk" data-action="approved">Approve</button><button class="btn bd2" data-action="rejected">Reject</button><button class="btn bw" data-action="needs_contact">Contact</button><button class="btn bs2" data-action="paused">Pause</button><button class="btn bp" data-action="reactivate">Reactivate</button><button class="btn bs2" data-action="extend">Extend</button></div></div>
+<div style="margin-top:14px"><h3>History</h3><div class="history-list" id="historyList"></div></div></div>
+<div class="receipt-box"><h3>Receipt</h3><div class="receipt-preview" id="receiptPreview"><div class="receipt-ph">No receipt yet.</div></div><button class="btn bs2" id="zoomReceiptBtn" disabled>Zoom</button></div>
+</div></div></div></div>
+
+<div class="card"><div class="support-grid">
+<div><h3 id="chatSectionTitle">Support inbox</h3><div class="muted" id="chatSectionDesc">View all chats.</div><div style="margin-top:10px"><select id="chatStateFilter" class="inp" style="min-height:38px;max-width:200px"><option value="all">All</option><option value="open">Open</option><option value="closed">Closed</option></select></div><div class="threads-list" id="threadsList"></div></div>
+<div class="chat-shell"><div style="display:flex;justify-content:space-between;align-items:center"><div><h3 style="margin:0" id="chatDetailTitle">Chat</h3><div class="muted" id="chatDetailMeta">Select a chat.</div></div><div class="thread-badge" id="chatDetailBadge">—</div></div>
+<div class="chat-messages" id="chatMessages"><div class="chat-empty">No chat selected.</div></div>
+<div class="reply-wrap"><textarea id="chatReplyInput" placeholder="Reply..."></textarea><div class="btn-grid"><button class="btn bp" id="sendReplyBtn">Send</button><button class="btn bd2" id="closeChatBtn">End chat</button></div></div>
+</div></div></div>
+
+<div class="plans-grid">
+<div class="card"><h3>Plan settings</h3><div class="muted">Update prices and features.</div><div class="plans-grid" style="margin-top:12px" id="plansWrap"></div></div>
+<div class="card"><h3>Operations log</h3><div class="muted">Track actions.</div><div class="log-list" id="logsList" style="margin-top:12px"></div></div>
+</div>
+</div>
+
+<div class="modal" id="receiptModal"><div class="modal-card"><div class="modal-top"><strong>Receipt</strong><button class="btn bs2" id="closeModalBtn">Close</button></div><img id="modalImage" alt="Receipt"></div></div>
+
+<script src="../tenvora-scroll.js"></script>
+  <script src="../supabase.bundle.js"></script>
+<script type="module">
+    import { supabase } from '../supabase-config.js';
+    import { setupPageFX, goWithTransition } from '../ui-effects.js';
+    import { getPortalText, getStatusLabel } from '../portal-i18n.js';
+    import { mountLangSwitcher } from '../portal-lang.js';
+    import { mountBackButton } from '../portal-back.js';
+    import {
+      getTheme,
+      getLang,
+      requireAdmin,
+      clearLocalUser,
+      formatCurrency,
+      getPlanCatalog,
+      getPlanSettingsRaw,
+      updatePlanSetting,
+      createReceiptSignedUrl,
+      logSubscriptionAction,
+      activateSubscription,
+      pauseSubscription,
+      resumeSubscription,
+      extendSubscription
+    } from '../supabase-app.js';
+
+    const body = document.body;
+    const docEl = document.documentElement;
+    const subscriptionsList = document.getElementById('subscriptionsList');
+    const logsList = document.getElementById('logsList');
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const logFilter = document.getElementById('logFilter');
+    const detailMsg = document.getElementById('detailMsg');
+    const detailsEmpty = document.getElementById('detailsEmpty');
+    const detailsWrap = document.getElementById('detailsWrap');
+    const historyList = document.getElementById('historyList');
+    const plansWrap = document.getElementById('plansWrap');
+    const threadsList = document.getElementById('threadsList');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatReplyInput = document.getElementById('chatReplyInput');
+    const sendReplyBtn = document.getElementById('sendReplyBtn');
+    const chatStateFilter = document.getElementById('chatStateFilter');
+    const receiptPreview = document.getElementById('receiptPreview');
+    const zoomReceiptBtn = document.getElementById('zoomReceiptBtn');
+    const receiptModal = document.getElementById('receiptModal');
+    const modalImage = document.getElementById('modalImage');
+
+    let adminUser = null;
+    let adminProfile = null;
+    let subscriptions = [];
+    let filteredSubscriptions = [];
+    let selectedSubscription = null;
+    let logs = [];
+    let planCatalog = [];
+    let signedReceiptUrl = null;
+    let supportThreads = [];
+    let selectedThread = null;
+    let supportThreadsChannel = null;
+    let supportMessagesChannel = null;
+    const portalT = getPortalText('admin', getLang());
+
+    function applyThemeAndLang() {
+      const theme = getTheme();
+      const lang = getLang();
+      body.classList.toggle('light', theme === 'light');
+      docEl.lang = lang === 'zh' ? 'zh-CN' : lang;
+      docEl.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      body.setAttribute('dir', docEl.dir);
+      body.classList.toggle('zh', lang === 'zh');
+    }
+
+    function showMessage(text, type = 'success') {
+      detailMsg.className = `msg show ${type}`;
+      detailMsg.textContent = text;
+    }
+
+    function clearMessage() {
+      detailMsg.className = 'msg';
+      detailMsg.textContent = '';
+    }
+
+    function formatDate(value) {
+      if (!value) return '—';
+      const date = new Date(value);
+      return date.toLocaleString();
+    }
+
+    function statusClass(status) {
+      return String(status || '').toLowerCase().replace(/[^a-z_]/g, '') || 'pending_review';
+    }
+
+    function renderMetrics() {
+      document.getElementById('metricPending').textContent = subscriptions.filter(s => ['pending_review', 'pending_payment'].includes(s.status)).length;
+      document.getElementById('metricApproved').textContent = subscriptions.filter(s => s.status === 'approved').length;
+      document.getElementById('metricRejected').textContent = subscriptions.filter(s => s.status === 'rejected').length;
+      document.getElementById('metricContact').textContent = subscriptions.filter(s => s.status === 'needs_contact').length;
+      const activeUsers = new Set(subscriptions.filter(s => s.status === 'approved').map(s => s.user_id));
+      document.getElementById('metricActiveUsers').textContent = activeUsers.size;
+      const rated = supportThreads.filter((thread) => Number(thread.rating_stars) > 0);
+      const avg = rated.length ? (rated.reduce((sum, thread) => sum + Number(thread.rating_stars || 0), 0) / rated.length) : 0;
+      document.getElementById('metricAvgRating').textContent = `${avg.toFixed(1)}★`;
+      document.getElementById('metricRatingsCount').textContent = rated.length;
+    }
+
+    function renderSubscriptionsList() {
+      subscriptionsList.innerHTML = '';
+      if (!filteredSubscriptions.length) {
+        subscriptionsList.innerHTML = '<div class="muted">No subscriptions found for this filter.</div>';
+        return;
+      }
+
+      filteredSubscriptions.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = `sub-item ${selectedSubscription?.id === item.id ? 'active' : ''}`;
+        card.innerHTML = `
+          <div class="sub-head">
+            <div class="sub-email">${item.user_email || 'No email'}</div>
+            <div class="status ${statusClass(item.status)}">${getStatusLabel(getLang(), item.status)}</div>
+          </div>
+          <div class="muted" style="margin-top:8px">${item.plan_name} • ${formatCurrency(item.amount_egp)}</div>
+          <div class="muted" style="margin-top:6px">${formatDate(item.created_at)}</div>
+        `;
+        card.addEventListener('click', () => selectSubscription(item.id));
+        subscriptionsList.appendChild(card);
+      });
+    }
+
+    function renderLogs() {
+      const filter = logFilter.value;
+      const list = filter === 'all' ? logs : logs.filter(item => item.new_status === filter || item.action === filter);
+      logsList.innerHTML = '';
+      if (!list.length) {
+        logsList.innerHTML = '<div class="muted">No operations logged yet.</div>';
+        return;
+      }
+      list.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'log-item';
+        row.innerHTML = `
+          <strong>${item.action}</strong>
+          <div class="muted">${item.actor_email || 'Admin'} • ${formatDate(item.created_at)}</div>
+          <div style="margin-top:8px">${item.previous_status || '—'} → ${item.new_status || '—'}</div>
+          <div class="muted" style="margin-top:8px">${item.note || 'No note'}</div>
+        `;
+        logsList.appendChild(row);
+      });
+    }
+
+    async function loadSubscriptions() {
+      // IMPORTANT: only show subscriptions that have actually been submitted
+      // (i.e. the client uploaded the payment receipt). Subscriptions still in
+      // 'pending_payment' have NO receipt yet, so they must NOT reach the admin.
+      const queryBuilder = supabase
+        .from('subscriptions')
+        .select('*')
+        .neq('status', 'pending_payment')
+        .not('receipt_path', 'is', null)
+        .order('updated_at', { ascending: false });
+
+      const { data, error } = await queryBuilder;
+      if (error) throw error;
+      subscriptions = data || [];
+      renderMetrics();
+      applyFilters();
+    }
+
+    async function loadLogs() {
+      const { data, error } = await supabase
+        .from('subscription_activity_log')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      logs = data || [];
+      renderLogs();
+    }
+
+    function entInput(label, key, ent, type) {
+      const v = ent[key];
+      if (type === 'bool') {
+        return `<label class="muted ent-row"><input type="checkbox" data-ent="${key}" ${v ? 'checked' : ''}/> ${label}</label>`;
+      }
+      if (type === 'select') {
+        const opts = key === 'analytics' ? ['none','basic','advanced'] : ['basic','advanced','premium'];
+        return `<label class="muted ent-row">${label}
+          <select class="input" data-ent="${key}">${opts.map(o=>`<option ${String(v)===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
+      }
+      // number (-1 = unlimited)
+      return `<label class="muted ent-row">${label}
+        <input class="input" type="number" data-ent="${key}" value="${v ?? 0}" title="-1 = unlimited"/></label>`;
+    }
+
+    async function loadPlanSettings() {
+      const raw = await getPlanSettingsRaw();           // includes entitlements
+      planCatalog = raw.map(r => ({ key:r.key, name:r.name, amount:r.amount_egp, description:r.description,
+        features:r.features||[], featured:r.is_featured, active:r.is_active!==false,
+        billing_cycle:r.billing_cycle, entitlements: r.entitlements || {} }));
+      plansWrap.innerHTML = '';
+      planCatalog.forEach((plan) => {
+        const ent = plan.entitlements || {};
+        const card = document.createElement('div');
+        card.className = 'plan-card';
+        card.innerHTML = `
+          <div class="row"><strong>${plan.key}</strong><span class="status ${plan.featured ? 'approved' : 'pending_payment'}">${plan.billing_cycle || 'monthly'}</span></div>
+          <input class="input" value="${plan.name}" data-field="name" />
+          <input class="input" type="number" value="${plan.amount}" data-field="amount" />
+          <input class="input" value="${plan.description || ''}" data-field="description" />
+          <textarea data-field="features" placeholder="One feature per line">${(plan.features || []).join('\n')}</textarea>
+          <label class="muted"><input type="checkbox" data-field="featured" ${plan.featured ? 'checked' : ''}/> Featured</label>
+          <label class="muted"><input type="checkbox" data-field="active" ${plan.active !== false ? 'checked' : ''}/> Active</label>
+          <div class="ent-box" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)">
+            <div style="font-weight:700;font-size:12px;margin-bottom:6px">⚙️ Benefits unlocked by this plan</div>
+            ${entInput('Max channels', 'channels', ent, 'num')}
+            ${entInput('AI videos / month', 'ai_videos_per_month', ent, 'num')}
+            ${entInput('Max brands', 'max_brands', ent, 'num')}
+            ${entInput('Auto-publish (scheduled)', 'auto_publish', ent, 'bool')}
+            ${entInput('Custom scheduler', 'scheduler', ent, 'bool')}
+            ${entInput('Comment auto-reply', 'comment_autoreply', ent, 'bool')}
+            ${entInput('DM auto-reply', 'dm_autoreply', ent, 'bool')}
+            ${entInput('Brand voice AI', 'brand_voice_ai', ent, 'bool')}
+            ${entInput('Priority support', 'priority_support', ent, 'bool')}
+            ${entInput('Analytics level', 'analytics', ent, 'select')}
+            ${entInput('AI strategy level', 'ai_strategy', ent, 'select')}
+          </div>
+          <button class="btn save-plan" style="margin-top:10px">Save ${plan.key}</button>
+        `;
+        card.querySelector('.save-plan').addEventListener('click', async () => {
+          // collect entitlements
+          const entitlements = { platforms: (ent.platforms && ent.platforms.length) ? ent.platforms : ['youtube','tiktok','instagram'] };
+          card.querySelectorAll('[data-ent]').forEach((el) => {
+            const k = el.dataset.ent;
+            if (el.type === 'checkbox') entitlements[k] = el.checked;
+            else if (el.tagName === 'SELECT') entitlements[k] = el.value;
+            else entitlements[k] = Number(el.value);
+          });
+          const payload = {
+            name: card.querySelector('[data-field="name"]').value.trim(),
+            amount_egp: Number(card.querySelector('[data-field="amount"]').value || 0),
+            description: card.querySelector('[data-field="description"]').value.trim(),
+            features: card.querySelector('[data-field="features"]').value.split('\n').map(v => v.trim()).filter(Boolean),
+            is_featured: card.querySelector('[data-field="featured"]').checked,
+            is_active: card.querySelector('[data-field="active"]').checked,
+            entitlements
+          };
+          try {
+            await updatePlanSetting(plan.key, payload);
+            showMessage(`Plan ${plan.key} updated successfully.`, 'success');
+            await loadPlanSettings();
+          } catch (error) {
+            showMessage(error.message || 'Could not update plan.', 'error');
+          }
+        });
+        plansWrap.appendChild(card);
+      });
+    }
+
+    async function loadSupportThreads() {
+      const { data, error } = await supabase
+        .from('support_threads')
+        .select('*')
+        .order('updated_at', { ascending: false });
+      if (error) throw error;
+      supportThreads = data || [];
+      renderSupportThreads();
+    }
+
+    function renderSupportThreads() {
+      threadsList.innerHTML = '';
+      const mode = chatStateFilter ? chatStateFilter.value : 'all';
+      const visibleThreads = supportThreads.filter((thread) => {
+        if (mode === 'open') return thread.status !== 'closed';
+        if (mode === 'closed') return thread.status === 'closed';
+        return true;
+      });
+      if (!visibleThreads.length) {
+        threadsList.innerHTML = '<div class="muted">No support chats yet.</div>';
+        return;
+      }
+      visibleThreads.forEach((thread) => {
+        const item = document.createElement('div');
+        item.className = `thread-item ${selectedThread?.id === thread.id ? 'active' : ''}`;
+        item.innerHTML = `
+          <div class="thread-head">
+            <div class="thread-title">${thread.user_email || 'No email'}</div>
+            <div class="status ${statusClass(thread.status)}">${getStatusLabel(getLang(), thread.status || 'pending_review')}</div>
+          </div>
+          <div class="thread-preview">${thread.last_message || 'No messages yet.'}</div>
+          <div class="muted" style="margin-top:6px">${thread.rating_stars ? `Rating: ${'★'.repeat(Number(thread.rating_stars))}` : 'Not rated yet'}</div>
+          <div class="muted" style="margin-top:8px">${formatDate(thread.updated_at || thread.last_message_at || thread.created_at)} • ${thread.status === 'closed' ? 'Closed for user' : 'Open for user'} • ID: ${thread.id.slice(0,8)}</div>
+        `;
+        item.addEventListener('click', () => selectThread(thread.id));
+        threadsList.appendChild(item);
+      });
+    }
+
+    async function loadThreadMessages(threadId) {
+      const { data, error } = await supabase
+        .from('support_messages')
+        .select('*')
+        .eq('thread_id', threadId)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      renderThreadMessages(data || []);
+    }
+
+    function renderThreadMessages(messages) {
+      chatMessages.innerHTML = '';
+      if (!messages.length) {
+        chatMessages.innerHTML = '<div class="chat-empty">No messages inside this chat yet.</div>';
+        return;
+      }
+      messages.forEach((message) => {
+        const row = document.createElement('div');
+        row.className = `chat-row ${message.role}`;
+        if (message.role !== 'system') {
+          const avatar = document.createElement('div');
+          avatar.className = 'chat-avatar';
+          avatar.textContent = message.role === 'user' ? '👤' : '🛟';
+          row.appendChild(avatar);
+        }
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble';
+        const label = message.role === 'user' ? 'Client' : message.role === 'support' ? 'Support' : 'System';
+        const content = message.role === 'system' ? (message.message || 'System message') : `<strong>${label}</strong><br>${message.message || ''}`;
+        bubble.innerHTML = `${content}<span class="chat-time">${formatDate(message.created_at)}</span>`;
+        row.appendChild(bubble);
+        chatMessages.appendChild(row);
+      });
+      requestAnimationFrame(() => { chatMessages.scrollTop = chatMessages.scrollHeight; });
+    }
+
+    async function selectThread(threadId) {
+      selectedThread = supportThreads.find((item) => item.id === threadId) || null;
+      renderSupportThreads();
+      if (!selectedThread) return;
+      document.getElementById('chatDetailMeta').textContent = `${selectedThread.user_name || 'User'} • ${selectedThread.user_email || ''}`;
+      document.getElementById('chatDetailBadge').textContent = selectedThread.rating_stars ? `${'★'.repeat(Number(selectedThread.rating_stars))}` : (selectedThread.plan_name || selectedThread.status || 'Chat');
+      await loadThreadMessages(threadId);
+      subscribeToThreadMessages(threadId);
+    }
+
+    async function sendSupportReply() {
+      if (!selectedThread) {
+        showMessage('Please select a support chat first.', 'error');
+        return;
+      }
+      const message = chatReplyInput.value.trim();
+      if (!message) {
+        showMessage('Write a reply first.', 'error');
+        return;
+      }
+      const nowIso = new Date().toISOString();
+      const { error } = await supabase
+        .from('support_messages')
+        .insert({
+          thread_id: selectedThread.id,
+          user_id: selectedThread.user_id,
+          role: 'support',
+          message,
+          locale: selectedThread.locale || 'en'
+        });
+      if (error) throw error;
+
+      await supabase
+        .from('support_threads')
+        .update({
+          last_message: message,
+          last_message_at: nowIso,
+          updated_at: nowIso,
+          status: selectedThread.status || 'open'
+        })
+        .eq('id', selectedThread.id);
+
+      chatReplyInput.value = '';
+      await loadSupportThreads();
+      await loadThreadMessages(selectedThread.id);
+      showMessage('Reply sent successfully.', 'success');
+    }
+
+    function subscribeToSupportThreads() {
+      if (supportThreadsChannel) supabase.removeChannel(supportThreadsChannel);
+      supportThreadsChannel = supabase
+        .channel('admin-support-threads')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'support_threads' }, async () => {
+          try {
+            await loadSupportThreads();
+            if (selectedThread) {
+              const latest = supportThreads.find((item) => item.id === selectedThread.id);
+              if (latest) selectedThread = latest;
+            }
+          } catch (error) {}
+        })
+        .subscribe();
+    }
+
+    function subscribeToThreadMessages(threadId) {
+      if (supportMessagesChannel) supabase.removeChannel(supportMessagesChannel);
+      supportMessagesChannel = supabase
+        .channel(`admin-thread-${threadId}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'support_messages', filter: `thread_id=eq.${threadId}` }, async () => {
+          try { await loadThreadMessages(threadId); } catch (error) {}
+        })
+        .subscribe();
+    }
+
+    function applyFilters() {
+      const search = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+      filteredSubscriptions = subscriptions.filter((item) => {
+        const matchesStatus = status === 'all' ? true : item.status === status;
+        const haystack = `${item.user_email || ''} ${item.user_name || ''} ${item.plan_name || ''}`.toLowerCase();
+        const matchesSearch = search ? haystack.includes(search) : true;
+        return matchesStatus && matchesSearch;
+      });
+      renderSubscriptionsList();
+      if (selectedSubscription && !filteredSubscriptions.some(item => item.id === selectedSubscription.id)) {
+        selectedSubscription = null;
+        renderSelectedDetails();
+      }
+    }
+
+    async function renderReceipt(path) {
+      signedReceiptUrl = null;
+      if (!path) {
+        receiptPreview.innerHTML = '<div class="receipt-placeholder">No receipt image uploaded yet.</div>';
+        zoomReceiptBtn.disabled = true;
+        return;
+      }
+      try {
+        signedReceiptUrl = await createReceiptSignedUrl(path);
+        receiptPreview.innerHTML = `<img src="${signedReceiptUrl}" alt="Receipt preview" />`;
+        zoomReceiptBtn.disabled = false;
+      } catch (error) {
+        receiptPreview.innerHTML = '<div class="receipt-placeholder">Could not load the receipt image.</div>';
+        zoomReceiptBtn.disabled = true;
+      }
+    }
+
+    async function loadUserHistory(userId) {
+      const { data, error } = await supabase
+        .from('subscriptions')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      historyList.innerHTML = '';
+      (data || []).forEach((row) => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        item.innerHTML = `
+          <strong>${row.plan_name} • ${formatCurrency(row.amount_egp)}</strong>
+          <div class="muted">${getStatusLabel(getLang(), row.status)} • ${formatDate(row.created_at)}</div>
+          <div class="muted" style="margin-top:6px">${row.admin_note || 'No note'}</div>
+        `;
+        historyList.appendChild(item);
+      });
+      if (!historyList.children.length) {
+        historyList.innerHTML = '<div class="muted">No previous subscriptions for this user.</div>';
+      }
+    }
+
+    async function selectSubscription(id) {
+      selectedSubscription = subscriptions.find(item => item.id === id) || null;
+      renderSubscriptionsList();
+      await renderSelectedDetails();
+    }
+
+    async function renderSelectedDetails() {
+      clearMessage();
+      if (!selectedSubscription) {
+        detailsEmpty.style.display = 'block';
+        detailsWrap.style.display = 'none';
+        document.getElementById('detailStatus').textContent = 'Not selected';
+        document.getElementById('detailStatus').className = 'status pending_review';
+        return;
+      }
+      detailsEmpty.style.display = 'none';
+      detailsWrap.style.display = 'block';
+      document.getElementById('detailStatus').textContent = getStatusLabel(getLang(), selectedSubscription.status);
+      document.getElementById('detailStatus').className = `status ${statusClass(selectedSubscription.status)}`;
+      document.getElementById('detailName').textContent = selectedSubscription.user_name || '—';
+      document.getElementById('detailEmail').textContent = selectedSubscription.user_email || '—';
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('username, full_name, email')
+        .eq('user_id', selectedSubscription.user_id)
+        .maybeSingle();
+
+      document.getElementById('detailUsername').textContent = profile?.username ? `@${profile.username}` : '—';
+      document.getElementById('detailPlan').textContent = selectedSubscription.plan_name || '—';
+      document.getElementById('detailAmount').textContent = formatCurrency(selectedSubscription.amount_egp || 0);
+      document.getElementById('detailCreatedAt').textContent = formatDate(selectedSubscription.created_at);
+      document.getElementById('detailReviewedAt').textContent = formatDate(selectedSubscription.reviewed_at);
+      document.getElementById('detailReceiptAt').textContent = formatDate(selectedSubscription.receipt_uploaded_at);
+      document.getElementById('adminNoteInput').value = selectedSubscription.admin_note || '';
+      await renderReceipt(selectedSubscription.receipt_path);
+      await loadUserHistory(selectedSubscription.user_id);
+    }
+
+    async function applySubscriptionAction(action) {
+      if (!selectedSubscription) return;
+      const note = document.getElementById('adminNoteInput').value.trim();
+      const id = selectedSubscription.id;
+      let data = null;
+
+      if (action === 'approved') {
+        /* Approve from review -> start the countdown */
+        data = await activateSubscription(id, note || null);
+      } else if (action === 'reactivate') {
+        /* Resume if paused (keep remaining time), else start a fresh cycle */
+        if (selectedSubscription.status === 'paused') data = await resumeSubscription(id);
+        else data = await activateSubscription(id, note || null);
+      } else if (action === 'paused') {
+        /* Pause from the dashboard -> freeze the countdown */
+        data = await pauseSubscription(id);
+      } else if (action === 'extend') {
+        const input = prompt(getPortalText('billing', getLang()).durationDays || 'Duration (days)', '30');
+        const days = parseInt(input, 10);
+        if (!days) return;
+        data = await extendSubscription(id, days);
+      } else {
+        /* rejected / needs_contact -> direct status update */
+        const nowIso = new Date().toISOString();
+        const result = await supabase
+          .from('subscriptions')
+          .update({
+            status: action,
+            admin_note: note || null,
+            reviewed_at: nowIso,
+            reviewed_by: adminUser.id,
+            reviewed_by_email: adminUser.email,
+            updated_at: nowIso
+          })
+          .eq('id', id)
+          .select()
+          .single();
+        if (result.error) throw result.error;
+        data = result.data;
+        await logSubscriptionAction({
+          subscriptionId: id, userId: selectedSubscription.user_id, action,
+          previousStatus: selectedSubscription.status, newStatus: action,
+          note, actorUserId: adminUser.id, actorEmail: adminUser.email
+        });
+      }
+
+      showMessage(`Subscription updated to ${getStatusLabel(getLang(), data?.status || action)}.`, 'success');
+      await Promise.all([loadSubscriptions(), loadLogs()]);
+      selectedSubscription = data;
+      await renderSelectedDetails();
+    }
+
+    async function closeChatForUser() {
+      if (!selectedThread) {
+        showMessage('Please select a support chat first.', 'error');
+        return;
+      }
+      const nowIso = new Date().toISOString();
+      let updateError = null;
+
+      const fullUpdate = await supabase
+        .from('support_threads')
+        .update({
+          status: 'closed',
+          visible_to_user: true,
+          closed_by_admin: true,
+          requires_rating: true,
+          closed_at: nowIso,
+          updated_at: nowIso,
+          last_message: 'Chat closed by support. Waiting for client rating.',
+          last_message_at: nowIso
+        })
+        .eq('id', selectedThread.id);
+
+      updateError = fullUpdate.error;
+
+      if (updateError && /requires_rating|visible_to_user|closed_by_admin|closed_at/i.test(updateError.message || '')) {
+        showMessage('Support thread rating columns are missing in Supabase. Please run: supabase-support-ratings-setup.sql', 'error');
+        return;
+      }
+
+      if (updateError) throw updateError;
+
+      if (selectedSubscription?.id) {
+        await logSubscriptionAction({
+          subscriptionId: selectedSubscription.id,
+          userId: selectedThread.user_id,
+          action: 'chat_closed',
+          previousStatus: selectedThread.status || 'open',
+          newStatus: 'closed',
+          note: 'Chat ended by admin and waiting for client rating.',
+          actorUserId: adminUser.id,
+          actorEmail: adminUser.email
+        }).catch(() => {});
+      }
+
+      showMessage('Chat ended for the user. A rating request will now appear for the client, while this conversation remains visible to admin.', 'success');
+      await loadSupportThreads();
+      await selectThread(selectedThread.id);
+    }
+
+    function bindActions() {
+      searchInput.addEventListener('input', applyFilters);
+      if (chatStateFilter) chatStateFilter.addEventListener('change', renderSupportThreads);
+      statusFilter.addEventListener('change', applyFilters);
+      logFilter.addEventListener('change', renderLogs);
+      document.getElementById('refreshBtn').addEventListener('click', async () => {
+        await Promise.all([loadSubscriptions(), loadLogs(), loadPlanSettings()]);
+        if (selectedSubscription) await selectSubscription(selectedSubscription.id);
+      });
+      document.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await applySubscriptionAction(btn.dataset.action);
+          } catch (error) {
+            showMessage(error.message || 'Could not update subscription.', 'error');
+          }
+        });
+      });
+      zoomReceiptBtn.addEventListener('click', () => {
+        if (!signedReceiptUrl) return;
+        modalImage.src = signedReceiptUrl;
+        receiptModal.classList.add('show');
+      });
+      document.getElementById('closeModalBtn').addEventListener('click', () => receiptModal.classList.remove('show'));
+      receiptModal.addEventListener('click', (e) => {
+        if (e.target === receiptModal) receiptModal.classList.remove('show');
+      });
+      sendReplyBtn.addEventListener('click', async () => {
+        try { await sendSupportReply(); } catch (error) { showMessage(error.message || 'Could not send reply.', 'error'); }
+      });
+      document.getElementById('closeChatBtn').addEventListener('click', async () => {
+        try { await closeChatForUser(); } catch (error) { showMessage(error.message || 'Could not close chat.', 'error'); }
+      });
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try { await supabase.auth.signOut(); } catch(e) {}
+        clearLocalUser();
+        localStorage.removeItem('tenvora_user');
+        localStorage.removeItem('tenvora_remember');
+        sessionStorage.clear();
+        window.location.href = '../index.html?logout=1';
+      });
+    }
+
+    async function subscribeRealtime() {
+      supabase
+        .channel('admin-subscriptions-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'subscriptions' }, async () => {
+          try {
+            await loadSubscriptions();
+            if (selectedSubscription) await selectSubscription(selectedSubscription.id);
+          } catch (error) {}
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'subscription_activity_log' }, async () => {
+          try { await loadLogs(); } catch (error) {}
+        })
+.on('postgres_changes', { event: '*', schema: 'public', table: 'plan_settings' }, async () => {
+          try { await loadPlanSettings(); } catch (error) {}
+        })
+        .subscribe();
+      subscribeToSupportThreads();
+    }
+
+    applyThemeAndLang();
+    setupPageFX();
+    mountLangSwitcher(function(){ location.reload(); });
+    mountBackButton({ fallback: '../dashboard/index.html' });
+    document.title = portalT.pageTitle;
+    document.getElementById('adminBrandLabel').textContent = portalT.brand;
+    document.getElementById('userDashBtn').textContent = portalT.userDash;
+    document.getElementById('supportBtn').textContent = portalT.support;
+    document.getElementById('logoutBtn').textContent = portalT.logout;
+    try {
+    document.querySelectorAll('.metric .label')[0].textContent = portalT.pending;
+    document.querySelectorAll('.metric .label')[1].textContent = portalT.approved;
+    document.querySelectorAll('.metric .label')[2].textContent = portalT.rejected;
+    document.querySelectorAll('.metric .label')[3].textContent = portalT.needsContact;
+    document.querySelectorAll('.metric .label')[4].textContent = portalT.activeUsers;
+    document.querySelectorAll('#statusFilter option')[0].textContent = portalT.allStatuses;
+    document.querySelectorAll('#logFilter option')[0].textContent = portalT.allLogs;
+    document.querySelectorAll('#logFilter option')[1].textContent = portalT.approvedLogs;
+    document.querySelectorAll('#logFilter option')[2].textContent = portalT.rejectedLogs;
+    document.getElementById('refreshBtn').textContent = portalT.refresh;
+    document.querySelectorAll('.section-title')[0].textContent = portalT.subs;
+    document.querySelectorAll('.muted')[0].textContent = portalT.subsDesc;
+    document.querySelectorAll('.section-title')[1].textContent = portalT.details;
+    document.getElementById('detailsEmpty').textContent = portalT.detailsEmpty;
+    document.querySelectorAll('.label')[0].textContent = portalT.fullName;
+    document.querySelectorAll('.label')[1].textContent = portalT.email;
+    document.querySelectorAll('.label')[2].textContent = portalT.username;
+    document.querySelectorAll('.label')[3].textContent = portalT.plan;
+    document.querySelectorAll('.label')[4].textContent = portalT.amount;
+    document.querySelectorAll('.label')[5].textContent = portalT.createdAt;
+    document.querySelectorAll('.label')[6].textContent = portalT.reviewedAt;
+    document.querySelectorAll('.label')[7].textContent = portalT.receiptAt;
+    document.querySelectorAll('.section-title')[2].textContent = portalT.history;
+    document.querySelectorAll('.section-title')[3].textContent = portalT.receipt;
+    if (document.querySelector('.receipt-placeholder')) document.querySelector('.receipt-placeholder').textContent = portalT.receiptEmpty;
+    document.getElementById('zoomReceiptBtn').textContent = portalT.zoom;
+    var _ap=document.querySelector('[data-action="approved"]');if(_ap)_ap.textContent=portalT.approve;
+    var _rj=document.querySelector('[data-action="rejected"]');if(_rj)_rj.textContent=portalT.reject;
+    var _nc=document.querySelector('[data-action="needs_contact"]');if(_nc)_nc.textContent=portalT.needContact;
+    var _pa=document.querySelector('[data-action="paused"]');if(_pa)_pa.textContent=portalT.pause;
+    var _re=document.querySelector('[data-action="reactivate"]');if(_re)_re.textContent=portalT.reactivate;
+    var _ex=document.querySelector('[data-action="extend"]');if(_ex)_ex.textContent=portalT.extend;
+    document.querySelectorAll('.section-title')[4].textContent = portalT.settings;
+    document.querySelectorAll('.muted')[1].textContent = portalT.settingsDesc;
+    document.querySelectorAll('.section-title')[5].textContent = portalT.logs;
+    document.querySelectorAll('.muted')[2].textContent = portalT.logsDesc;
+    } catch(labelErr) { console.warn("Label translation skipped:", labelErr.message); }
+    document.getElementById('closeModalBtn').textContent = portalT.close;
+    document.getElementById('chatSectionTitle').textContent = 'Support inbox';
+    document.getElementById('chatSectionDesc').textContent = 'View all support chats and reply directly to any client.';
+    document.getElementById('chatDetailTitle').textContent = 'Chat details';
+    document.getElementById('chatDetailMeta').textContent = 'Select a chat from the left panel.';
+    document.getElementById('sendReplyBtn').textContent = 'Send reply';
+    chatReplyInput.placeholder = 'Write your reply to the client...';
+    const adminData = await requireAdmin('admin/index.html');
+    if (!adminData) throw new Error('redirecting');
+    adminUser = adminData.user;
+    adminProfile = adminData.profile;
+    document.getElementById('adminChip').textContent = adminProfile?.full_name || adminUser.email || 'Admin';
+
+    bindActions();
+    try {
+      await loadSubscriptions();
+    } catch (error) {
+      showMessage(error.message || 'Could not load subscriptions.', 'error');
+    }
+
+    try {
+      await loadLogs();
+    } catch (error) {
+      logsList.innerHTML = '<div class="muted">Logs table is not ready yet or admin policies are missing.</div>';
+    }
+
+    try {
+      await loadPlanSettings();
+    } catch (error) {
+      plansWrap.innerHTML = '<div class="muted">Plan settings table is not ready yet.</div>';
+    }
+
+    try {
+      await loadSupportThreads();
+    } catch (error) {
+      threadsList.innerHTML = '<div class="muted">Support chats are not available yet.</div>';
+    }
+
+    await subscribeRealtime();
+  </script>
+</body></html>

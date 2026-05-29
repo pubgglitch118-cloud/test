@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account — Tenvora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tenvora-ui.css">
+<style>
+body{min-height:100vh}.page{position:relative;z-index:1;padding:14px}.wrap{width:min(960px,calc(100vw-20px));margin:0 auto}
+.card{background:var(--sf);backdrop-filter:var(--glass);border:1px solid var(--bd);border-radius:var(--r5);box-shadow:var(--sh);padding:20px;margin-bottom:14px}
+.hdr{background:var(--sf);backdrop-filter:var(--glass);border:1px solid var(--bd);border-radius:var(--r5);box-shadow:var(--sh);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hdr-brand{display:flex;align-items:center;gap:8px;font-weight:800}
+.hdr-brand .nd{width:8px;height:8px;border-radius:50%;background:var(--g1);box-shadow:0 0 10px var(--n1)}
+.chip{min-height:38px;padding:0 14px;border-radius:var(--r2);border:1px solid var(--bd);background:var(--cd);color:var(--tx);font:inherit;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;text-decoration:none;transition:all .3s var(--e1)}
+.chip:hover{border-color:var(--bh);background:var(--gw1);transform:translateY(-1px)}
+h3{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin:0 0 8px}
+.muted{color:var(--tx3);line-height:1.8;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.list{display:grid;gap:8px;margin-top:12px}
+.list-item{padding:10px 12px;border-radius:var(--r3);border:1px solid var(--bd);background:rgba(255,255,255,.02);font-size:13px}
+[data-theme=light] .list-item{background:rgba(0,0,0,.01)}
+.inp{width:100%;min-height:44px;padding:0 12px;border-radius:var(--r3);border:1px solid var(--bd);background:var(--inp);color:var(--tx);font:inherit;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}
+.inp:focus{border-color:var(--n1);box-shadow:0 0 0 3px rgba(99,102,241,.06)}
+label{font-weight:700;font-size:13px;display:block;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border-radius:var(--r3);font:inherit;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;transition:all .3s var(--e1)}
+.bp{border:none;background:var(--g1);color:#fff}.bp:hover{box-shadow:0 8px 24px rgba(99,102,241,.25);transform:translateY(-1px)}
+.bs2{border:1px solid var(--bd);background:var(--cd);color:var(--tx)}.bs2:hover{border-color:var(--bh);background:var(--gw1)}
+.msg{padding:10px 12px;border-radius:var(--r3);font-size:12px;display:none;margin-top:8px}
+.msg.show{display:block}
+.msg.ok{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.12);color:var(--ck)}
+.msg.err{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.12);color:var(--er)}
+.note{font-size:12px;color:var(--tx3);margin-top:8px}
+.field{margin-top:12px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+</style></head><body>
+<div class="tv-bg"><i class="orb"></i><i class="orb"></i><i class="orb"></i><i class="dots"></i><i class="pgrid"></i><i class="nline"></i><i class="nline"></i><i class="nline"></i><i class="nline"></i><i class="nline"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i></div>
+<div class="page"><div class="wrap">
+<div class="hdr"><div class="hdr-brand"><span>Tenvora</span><span class="nd"></span><span>Account</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><a class="chip" href="../dashboard/index.html">Dashboard</a><a class="chip" href="../contact/index.html">Support</a></div></div>
+
+<div class="grid2">
+<div class="card"><h3>Profile information</h3><div class="list"><div class="list-item" id="nameRow"></div><div class="list-item" id="usernameRow"></div><div class="list-item" id="emailRow"></div></div></div>
+<div class="card"><h3>Change email</h3><div class="muted">Supabase will send a verification email.</div><div class="field"><label for="newEmail">New email</label><input id="newEmail" type="email" class="inp" placeholder="new@email.com"></div><button class="btn bp" id="changeEmailBtn" style="margin-top:14px">Send verification</button><div class="note">Open the verification link sent to the new email.</div><div class="msg" id="emailMsg"></div></div>
+</div>
+<div class="grid2">
+<div class="card"><h3>Password security</h3><div class="muted">Send a password reset link to your email.</div><button class="btn bp" id="passwordResetBtn" style="margin-top:14px">Send password reset</button><div class="note">Open the email link, then set a new password.</div><div class="msg" id="passwordMsg"></div></div>
+<div class="card"><h3>Username rules</h3><div class="muted">Your username is unique — English lowercase, numbers, underscore only.</div></div>
+</div>
+</div></div>
+
+<script src="../tenvora-scroll.js"></script>
+<script src="../supabase.bundle.js"></script>
+<script type="module">
+    import { supabase } from '../supabase-config.js';
+    import { setupPageFX, goWithTransition } from '../ui-effects.js';
+    import { getPortalText } from '../portal-i18n.js';
+    import { mountLangSwitcher } from '../portal-lang.js';
+    import { mountBackButton } from '../portal-back.js';
+    import { getTheme, getLang, requireCompleteUser, clearLocalUser } from '../supabase-app.js';
+
+    const body = document.body, docEl = document.documentElement;
+    function applyThemeAndLang(){ const theme=getTheme(), lang=getLang(); body.classList.toggle('light', theme==='light'); docEl.lang=lang==='zh'?'zh-CN':lang; docEl.dir=lang==='ar'?'rtl':'ltr'; body.setAttribute('dir',docEl.dir); body.classList.toggle('zh', lang==='zh'); }
+    function setMsg(id, type, text){ const el=document.getElementById(id); el.className=`msg ${type}`; el.textContent=text; el.classList.add('show'); }
+
+    applyThemeAndLang();
+    mountLangSwitcher(function(){ location.reload(); });
+    mountBackButton({ fallback: '../dashboard/index.html' });
+    const t = getPortalText('account', getLang());
+    document.title = t.pageTitle;
+
+    const result = await requireCompleteUser('account/index.html');
+    if (!result) throw new Error('redirecting');
+    const { user, profile } = result;
+
+    document.getElementById('nameRow').textContent = `${t.name}: ${profile.full_name}`;
+    document.getElementById('usernameRow').textContent = `${t.username}: @${profile.username}`;
+    document.getElementById('emailRow').textContent = `${t.email}: ${user.email || profile.email || ''}`;
+
+    document.getElementById('changeEmailBtn').addEventListener('click', async () => {
+      const newEmail = document.getElementById('newEmail').value.trim();
+      if (!newEmail) { setMsg('emailMsg', 'err', 'Please enter a new email.'); return; }
+      const { error } = await supabase.auth.updateUser({ email: newEmail });
+      if (error) setMsg('emailMsg', 'err', error.message);
+      else setMsg('emailMsg', 'ok', 'Verification email sent.');
+    });
+
+    document.getElementById('passwordResetBtn').addEventListener('click', async () => {
+      const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
+        redirectTo: `${window.location.origin}/auth/reset-password/index.html`
+      });
+      if (error) setMsg('passwordMsg', 'err', error.message);
+      else setMsg('passwordMsg', 'ok', 'Password reset email sent.');
+    });
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session?.user) { clearLocalUser(); window.location.replace('../login.html?redirect=account/index.html'); }
+    });
+</script>
+</body></html>

@@ -1,0 +1,32 @@
+# ══════════════════════════════════════════════════════════════
+#  Tenvora — Netlify configuration
+# ══════════════════════════════════════════════════════════════
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["netlify/functions/lib/**"]
+
+# Unified Meta OAuth (Instagram + Facebook in one flow)
+[[redirects]]
+  from = "/oauth/meta/start"
+  to = "/.netlify/functions/meta-start"
+  status = 200
+
+[[redirects]]
+  from = "/oauth/meta/callback"
+  to = "/.netlify/functions/meta-callback"
+  status = 200
+
+# Manual worker trigger (testing)
+[[redirects]]
+  from = "/run-worker"
+  to = "/.netlify/functions/worker"
+  status = 200
+
+# Scheduled worker — every minute
+[functions.worker]
+  schedule = "* * * * *"

@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign In — Tenvora</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tenvora-ui.css">
+<style>
+/* ═══ AUTH PAGE ═══ */
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;z-index:1}
+.auth-card{width:min(100%,440px);background:var(--sf);backdrop-filter:var(--glass);border:1px solid var(--bd);border-radius:var(--r5);padding:36px 32px;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.auth-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent,rgba(99,102,241,.03),transparent 30%);animation:authSpin 20s linear infinite;pointer-events:none}
+@keyframes authSpin{to{transform:rotate(360deg)}}
+.auth-brand{text-align:center;margin-bottom:8px}
+.auth-brand-name{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;letter-spacing:-1px;display:inline-flex;align-items:center;gap:3px}
+.auth-brand-text{background:linear-gradient(135deg,var(--wt),var(--tx2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.mascot{text-align:center;margin:16px 0 10px}
+.mascot-emoji{font-size:52px;display:inline-block;animation:mascotW 3s ease-in-out infinite;cursor:pointer;user-select:none}
+@keyframes mascotW{0%,100%{transform:rotate(0) translateY(0)}15%{transform:rotate(-15deg) translateY(-3px)}30%{transform:rotate(10deg)}45%{transform:rotate(-8deg) translateY(-2px)}60%{transform:rotate(5deg)}}
+.mascot-speech{font-size:12px;color:var(--tx3);text-align:center;min-height:18px;font-style:italic}
+.mascot-speech b{color:var(--n1);font-weight:600;font-style:normal}
+.auth-head{text-align:center;margin-bottom:24px;position:relative}
+.auth-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;letter-spacing:-.5px}
+.auth-sub{font-size:13px;color:var(--tx3);line-height:1.5}
+.google-btn{width:100%;padding:13px 18px;border-radius:var(--r3);background:#fff;color:#333;border:1px solid var(--bd);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .35s var(--e1);margin-bottom:6px;font-family:inherit}
+[data-theme=light] .google-btn{background:#fff;border-color:rgba(0,0,0,.1)}
+.google-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.google-btn svg{width:18px;height:18px;flex-shrink:0}
+.google-hint{font-size:10px;color:var(--txf);text-align:center;font-style:italic;margin-bottom:4px}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--txf);font-size:11px;font-weight:500}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--bd),transparent)}
+.field{margin-bottom:14px;position:relative}
+.field-label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:6px}
+.field-label .li{font-size:12px}
+.field-error{font-size:11px;color:var(--er);margin-top:4px;display:flex;align-items:center;gap:4px;height:0;overflow:hidden;transition:height .2s}
+.field-error.show{height:auto}
+.pass-wrap{position:relative}
+.pass-tog{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:14px;cursor:pointer;opacity:.5;transition:opacity .2s;padding:2px;color:var(--tx)}
+[data-lang=ar] .pass-tog{right:auto;left:12px}
+.pass-tog:hover{opacity:1}
+.pass-str{display:flex;gap:3px;margin-top:6px;height:3px}
+.pass-str-bar{flex:1;height:100%;border-radius:2px;background:var(--bd);transition:background .3s}
+.pass-str-bar.weak{background:#EF4444}.pass-str-bar.med{background:#F59E0B}.pass-str-bar.strong{background:#10B981}
+.pass-str-text{font-size:10px;margin-top:3px;min-height:14px}
+.pass-str-text.weak{color:#EF4444}.pass-str-text.med{color:#F59E0B}.pass-str-text.strong{color:#10B981}
+.extras{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:12px}
+.remember{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--tx3);user-select:none}
+.remember:hover{color:var(--tx)}
+.cbox{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--bd);background:var(--inp);display:flex;align-items:center;justify-content:center;transition:all .3s var(--e3);flex-shrink:0}
+.cbox.on{background:var(--g1);border-color:transparent}
+.cbox .ck{color:#fff;font-size:10px;opacity:0;transform:scale(0);transition:all .2s var(--e3)}
+.cbox.on .ck{opacity:1;transform:scale(1)}
+.forgot{color:var(--n1);text-decoration:none;font-weight:500;font-size:12px;cursor:pointer;background:none;border:none;font-family:inherit;transition:opacity .2s}
+.forgot:hover{opacity:.7}
+.submit-btn{width:100%;padding:14px;border-radius:var(--r3);background:var(--g1);border:none;color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .4s var(--e1);font-family:inherit;position:relative;overflow:hidden}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(99,102,241,.3)}
+.submit-btn span,.submit-btn svg{position:relative;z-index:1}
+.submit-btn .spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;position:relative;z-index:1}
+.submit-btn.loading .spinner{display:block}
+.submit-btn.loading .btn-text,.submit-btn.loading .btn-arrow{display:none}
+.submit-btn.success{background:linear-gradient(135deg,#10B981,#059669)!important}
+@keyframes spin{to{transform:rotate(360deg)}}
+.switch-area{text-align:center;margin-top:20px;font-size:13px;color:var(--tx3)}
+.switch-link{color:var(--n1);font-weight:600;text-decoration:none;cursor:pointer;background:none;border:none;font-family:inherit;font-size:13px}
+.switch-link:hover{text-decoration:underline}
+.terms{text-align:center;font-size:10px;color:var(--txf);margin-top:16px;line-height:1.6}
+.terms a{color:var(--n1);text-decoration:none}
+.footer-note{text-align:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}
+.footer-note span{font-size:10px;color:var(--txf)}
+/* Panels */
+.panel{transition:all .4s var(--e1)}
+.panel-hidden{opacity:0;transform:translateX(20px);pointer-events:none;position:absolute;width:calc(100% - 64px)}
+[data-lang=ar] .panel-hidden{transform:translateX(-20px)}
+.panel-visible{opacity:1;transform:none;pointer-events:all;position:relative}
+/* Welcome banner */
+.welcome{background:linear-gradient(135deg,rgba(99,102,241,.06),rgba(139,92,246,.06));border:1px solid rgba(99,102,241,.15);border-radius:var(--r3);padding:18px;margin-bottom:16px;text-align:center;display:none}
+.welcome.show{display:block}
+.welcome-name{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px}
+.welcome-email{font-size:12px;color:var(--tx3);margin-bottom:12px}
+.welcome-btns{display:flex;gap:8px;justify-content:center}
+/* Back */
+.back{position:fixed;top:20px;left:20px;z-index:100;display:flex;align-items:center;gap:6px;color:var(--tx3);text-decoration:none;font-size:13px;font-weight:500;padding:8px 14px;border-radius:var(--r2);background:var(--cd);border:1px solid var(--bd);backdrop-filter:blur(10px);transition:all .3s var(--e1);cursor:pointer}
+.back:hover{color:var(--n1);border-color:var(--bh)}
+[data-lang=ar] .back{left:auto;right:20px}
+.back svg{width:14px;height:14px}
+/* Theme/Lang controls */
+.top-ctrl{position:fixed;top:20px;right:20px;z-index:100;display:flex;align-items:center;gap:6px}
+[data-lang=ar] .top-ctrl{right:auto;left:20px}
+.t-btn{width:36px;height:36px;border-radius:var(--r2);border:1px solid var(--bd);background:var(--cd);color:var(--tx);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .3s var(--e1);backdrop-filter:blur(8px)}
+.t-btn:hover{border-color:var(--bh);background:var(--gw1)}
+.lang-dd{position:relative}
+.lang-menu{position:absolute;top:calc(100% + 5px);right:0;background:var(--sf);backdrop-filter:var(--glass);border:1px solid var(--bd);border-radius:var(--r2);padding:4px;min-width:120px;opacity:0;visibility:hidden;transform:translateY(-4px);transition:all .25s var(--e3);z-index:200;transform-origin:top right}
+[data-lang=ar] .lang-menu{right:auto;left:0;transform-origin:top left}
+.lang-menu.active{opacity:1;visibility:visible;transform:none}
+.lang-item{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:6px;font-size:11px;font-weight:500;color:var(--tx2);border:none;background:none;width:100%;text-align:left;cursor:pointer;transition:all .2s}
+[data-lang=ar] .lang-item{text-align:right}
+.lang-item:hover,.lang-item.active{background:var(--gw1);color:var(--n1)}
+@media(max-width:768px){
+  .auth-card{padding:28px 20px;border-radius:var(--r4)}
+  .auth-brand-name{font-size:26px}
+  .mascot-emoji{font-size:42px}
+  .auth-title{font-size:19px}
+  .back{top:12px;left:12px;padding:6px 10px;font-size:12px}
+  [data-lang=ar] .back{left:auto;right:12px}
+  .top-ctrl{top:12px;right:12px}
+  [data-lang=ar] .top-ctrl{right:auto;left:12px}
+}
+@media(max-width:400px){.extras{flex-direction:column;gap:10px;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="tv-bg"><i class="orb"></i><i class="orb"></i><i class="orb"></i><i class="dots"></i><i class="pgrid"></i><i class="nline"></i><i class="nline"></i><i class="nline"></i><i class="nline"></i><i class="nline"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i><i class="npart"></i></div>
+
+<a href="index.html" class="back" id="backHome" onclick="goBack(event)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+<span data-i18n="back_home">Back</span>
+</a>
+
+<div class="top-ctrl">
+<button class="t-btn" onclick="toggleTheme()" title="Theme"><span id="themeIcon">🌙</span></button>
+<div class="lang-dd">
+<button class="t-btn" onclick="toggleLangDropdown()" title="Language"><span id="langFlag">🇺🇸</span></button>
+<div class="lang-menu" id="langDropdown">
+<button class="lang-item active" onclick="setLang('en')">🇺🇸 English</button>
+<button class="lang-item" onclick="setLang('ar')">🇪🇬 العربية</button>
+<button class="lang-item" onclick="setLang('zh')">🇨🇳 中文</button>
+</div>
+</div>
+</div>
+
+<div class="auth">
+<div class="auth-card">
+<div class="auth-brand"><div class="auth-brand-name"><span class="auth-brand-text">Tenvora</span><span class="nd"></span></div></div>
+
+<div class="mascot"><div class="mascot-emoji" id="mascot" onclick="pokeMascot()">🚀</div><div class="mascot-speech" id="mascotSpeech">Ready to <b>conquer</b> social media? 🎯</div></div>
+
+<div class="welcome" id="welcomeBanner"><div class="welcome-name" id="welcomeName">Welcome back!</div><div class="welcome-email" id="welcomeEmail"></div><div class="welcome-btns"><a href="#" class="btn bp bsm" onclick="continueToApp(event)" data-i18n="continue_dashboard">Continue →</a><button class="btn bg bsm" onclick="signOut()" data-i18n="sign_out">Sign Out</button></div></div>
+
+<div id="loginPanel" class="panel panel-visible">
+<div class="auth-head"><h1 class="auth-title" data-i18n="login_title">Welcome Back! 👋</h1><p class="auth-sub" data-i18n="login_subtitle">Sign in to your account</p></div>
+<p class="google-hint" data-i18n="google_fun">⚡ One click, zero hassle</p>
+<button class="google-btn" id="googleSignInBtn" onclick="handleGoogleSignIn()">
+<svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+<span data-i18n="google_btn">Continue with Google</span>
+</button>
+<div class="divider"><span>✦</span><span data-i18n="divider_text">or use email</span><span>✦</span></div>
+<div class="field"><label class="field-label"><span class="li">📧</span><span data-i18n="label_email">Email</span></label><input type="email" class="inp" id="emailInput" placeholder="hello@example.com" autocomplete="email"><div class="field-error" id="emailError">⚠️ <span data-i18n="err_email">Invalid email</span></div></div>
+<div class="field"><label class="field-label"><span class="li">🔒</span><span data-i18n="label_password">Password</span></label><div class="pass-wrap"><input type="password" class="inp" id="passwordInput" placeholder="••••••••" autocomplete="current-password" style="padding-right:40px"><button class="pass-tog" id="passToggle" onclick="togglePassword()" type="button">👁️</button></div><div class="field-error" id="passError">⚠️ <span data-i18n="err_password">Min 6 characters</span></div><div class="pass-str" id="passStrength"><div class="pass-str-bar" id="str1"></div><div class="pass-str-bar" id="str2"></div><div class="pass-str-bar" id="str3"></div><div class="pass-str-bar" id="str4"></div></div><div class="pass-str-text" id="strText"></div></div>
+<div class="extras"><div class="remember" onclick="toggleRemember()"><div class="cbox" id="rememberCheck"><span class="ck">✓</span></div><span data-i18n="remember_me">Remember me</span></div><button class="forgot" onclick="showPanel('reset')" data-i18n="forgot_password">Forgot?</button></div>
+<button class="submit-btn" id="submitBtn" onclick="handleEmailSignIn()"><div class="spinner"></div><span class="btn-text" data-i18n="sign_in_btn">Sign In</span><svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg></button>
+<div class="switch-area"><span data-i18n="no_account">No account?</span> <button class="switch-link" onclick="showPanel('signup')" data-i18n="sign_up_link">Create one 🎉</button></div>
+</div>
+
+<div id="signupPanel" class="panel panel-hidden">
+<div class="auth-head"><h1 class="auth-title" data-i18n="signup_title">Join the Party! 🎊</h1><p class="auth-sub" data-i18n="signup_subtitle">Create your account</p></div>
+<div class="field"><label class="field-label"><span class="li">👤</span><span data-i18n="label_name">Full Name</span></label><input type="text" class="inp" id="nameInput" placeholder="Your name" autocomplete="name"><div class="field-error" id="nameError">⚠️ <span data-i18n="err_name">Enter your name</span></div></div>
+<div class="field"><label class="field-label"><span class="li">📧</span><span data-i18n="label_email">Email</span></label><input type="email" class="inp" id="signupEmailInput" placeholder="hello@example.com" autocomplete="email"><div class="field-error" id="signupEmailError">⚠️ <span data-i18n="err_email">Invalid email</span></div></div>
+<div class="field"><label class="field-label"><span class="li">🔒</span><span data-i18n="label_password">Password</span></label><div class="pass-wrap"><input type="password" class="inp" id="signupPassInput" placeholder="Make it strong! 💪" autocomplete="new-password" style="padding-right:40px"><button class="pass-tog" onclick="togglePasswordField('signupPassInput',this)" type="button">👁️</button></div><div class="pass-str" id="signupPassStrength"><div class="pass-str-bar" id="su_str1"></div><div class="pass-str-bar" id="su_str2"></div><div class="pass-str-bar" id="su_str3"></div><div class="pass-str-bar" id="su_str4"></div></div><div class="pass-str-text" id="suStrText"></div></div>
+<button class="submit-btn" id="signupBtn" onclick="handleSignUp()"><div class="spinner"></div><span class="btn-text" data-i18n="create_account_btn">Create Account 🚀</span><svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg></button>
+<div class="switch-area"><span data-i18n="have_account">Have an account?</span> <button class="switch-link" onclick="showPanel('login')" data-i18n="sign_in_link">Sign in 👈</button></div>
+</div>
+
+<div id="resetPanel" class="panel panel-hidden">
+<div class="auth-head"><h1 class="auth-title" data-i18n="reset_title">Forgot? 🤔</h1><p class="auth-sub" data-i18n="reset_subtitle">We'll send a reset link</p></div>
+<div class="field"><label class="field-label"><span class="li">📧</span><span data-i18n="label_email">Email</span></label><input type="email" class="inp" id="resetEmailInput" placeholder="hello@example.com" autocomplete="email"><div class="field-error" id="resetEmailError">⚠️ <span data-i18n="err_email">Invalid email</span></div></div>
+<button class="submit-btn" id="resetBtn" onclick="handleReset()"><div class="spinner"></div><span class="btn-text" data-i18n="send_reset_btn">Send Reset Link ✨</span><svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg></button>
+<div class="switch-area"><span data-i18n="remembered">Remembered!</span> <button class="switch-link" onclick="showPanel('login')" data-i18n="back_to_login">Back to sign in 😅</button></div>
+</div>
+
+<div class="terms" data-i18n="terms_html">By continuing, you agree to Tenvora's <a href="#">Terms</a> and <a href="#">Privacy</a>. 🛡️</div>
+<div class="footer-note"><span>Tenvora • Egypt 🇪🇬</span></div>
+</div>
+</div>
+
+<script src="tenvora-scroll.js"></script>
+<script>
+var T={en:{back_home:"Back",mascot_default:'Ready to <b>conquer</b> social media? 🎯',login_title:"Welcome Back! 👋",login_subtitle:"Sign in to your account",google_fun:"⚡ One click, zero hassle",google_btn:"Continue with Google",divider_text:"or use email",label_email:"Email",label_password:"Password",label_name:"Full Name",err_email:"Invalid email",err_password:"Min 8 characters",err_name:"Enter your name",remember_me:"Remember me",forgot_password:"Forgot?",sign_in_btn:"Sign In",no_account:"No account?",sign_up_link:"Create one 🎉",signup_title:"Join Us! 🎊",signup_subtitle:"Create your account",create_account_btn:"Create Account 🚀",have_account:"Have an account?",sign_in_link:"Sign in 👈",reset_title:"Forgot? 🤔",reset_subtitle:"We'll send a reset link",send_reset_btn:"Send Reset Link ✨",remembered:"Remembered!",back_to_login:"Back to sign in 😅",terms_html:'By continuing, you agree to <a href="#">Terms</a> & <a href="#">Privacy</a>. 🛡️',continue_dashboard:"Continue →",sign_out:"Sign Out",toast_login_ok:"🎉 Welcome back!",toast_signup_ok:"🎊 Account created!",toast_reset_ok:"📧 Reset link sent!",toast_fill:"⚠️ Fill all fields",toast_invalid_email:"📧 Invalid email",toast_signout:"👋 Signed out!",mascot_poke1:"Hey! 😂",mascot_poke2:"I'm a professional rocket! 🚀",mascot_poke3:"Okay, I'll help! 😤",mascot_password:"Not looking! 🙈",mascot_google:"Smart choice! 🧠",str_weak:"Weak 🐱",str_medium:"Getting there 💪",str_strong:"Strong! 😭",str_very_strong:"Fort Knox! 🏰",welcome_back_title:"Already signed in! 🎉"},ar:{back_home:"رجوع",mascot_default:'مستعد <b>تسيطر</b> على السوشيال؟ 🎯',login_title:"مرحبًا بعودتك! 👋",login_subtitle:"سجل دخولك",google_fun:"⚡ نقرة واحدة",google_btn:"تسجيل بـ Google",divider_text:"أو بالبريد",label_email:"البريد",label_password:"كلمة المرور",label_name:"الاسم",err_email:"بريد غير صحيح",err_password:"8 أحرف على الأقل",err_name:"أدخل اسمك",remember_me:"تذكرني",forgot_password:"نسيت؟",sign_in_btn:"تسجيل الدخول",no_account:"ما عندك حساب؟",sign_up_link:"أنشئ حساب 🎉",signup_title:"انضم! 🎊",signup_subtitle:"أنشئ حسابك",create_account_btn:"إنشاء الحساب 🚀",have_account:"عندك حساب؟",sign_in_link:"سجل دخول 👈",reset_title:"نسيت؟ 🤔",reset_subtitle:"هنبعتلك رابط",send_reset_btn:"إرسال الرابط ✨",remembered:"فاكر!",back_to_login:"رجوع 😅",terms_html:'بالمتابعة توافق على <a href="#">الشروط</a> و<a href="#">الخصوصية</a> 🛡️',continue_dashboard:"متابعة →",sign_out:"خروج",toast_login_ok:"🎉 مرحبًا!",toast_signup_ok:"🎊 تم الإنشاء!",toast_reset_ok:"📧 تم الإرسال!",toast_fill:"⚠️ املأ الحقول",toast_invalid_email:"📧 بريد غير صحيح",toast_signout:"👋 تم الخروج!",mascot_poke1:"هيه! 😂",mascot_poke2:"أنا صاروخ محترف! 🚀",mascot_poke3:"طب هساعدك! 😤",mascot_password:"مش بابص! 🙈",mascot_google:"اختيار ذكي! 🧠",str_weak:"ضعيفة 🐱",str_medium:"كويسة 💪",str_strong:"قوية! 😭",str_very_strong:"مستوى عالي! 🏰",welcome_back_title:"مسجل دخول! 🎉"},zh:{back_home:"返回",mascot_default:'准备<b>征服</b>社交媒体？🎯',login_title:"欢迎回来！👋",login_subtitle:"登录账号",google_fun:"⚡ 一键登录",google_btn:"Google登录",divider_text:"或用邮箱",label_email:"邮箱",label_password:"密码",label_name:"姓名",err_email:"邮箱无效",err_password:"至少8个字符",err_name:"输入姓名",remember_me:"记住我",forgot_password:"忘了？",sign_in_btn:"登录",no_account:"没有账号？",sign_up_link:"创建 🎉",signup_title:"加入！🎊",signup_subtitle:"创建账号",create_account_btn:"创建 🚀",have_account:"有账号？",sign_in_link:"登录 👈",reset_title:"忘了？🤔",reset_subtitle:"发送重置链接",send_reset_btn:"发送 ✨",remembered:"想起来了！",back_to_login:"返回 😅",terms_html:'继续即同意<a href="#">条款</a>和<a href="#">隐私</a> 🛡️',continue_dashboard:"继续 →",sign_out:"退出",toast_login_ok:"🎉 欢迎！",toast_signup_ok:"🎊 已创建！",toast_reset_ok:"📧 已发送！",toast_fill:"⚠️ 填写所有",toast_invalid_email:"📧 邮箱无效",toast_signout:"👋 已退出！",mascot_poke1:"嘿！😂",mascot_poke2:"专业火箭！🚀",mascot_poke3:"好吧帮你！😤",mascot_password:"没看！🙈",mascot_google:"聪明！🧠",str_weak:"弱 🐱",str_medium:"加油 💪",str_strong:"强！😭",str_very_strong:"堡垒！🏰",welcome_back_title:"已登录！🎉"}};
+var currentLang='en',currentTheme='dark',pokeCount=0,rememberChecked=false;
+(function(){var s=localStorage.getItem('tenvora_theme');if(s){currentTheme=s;document.documentElement.setAttribute('data-theme',s);document.getElementById('themeIcon').textContent=s==='dark'?'🌙':'☀️';}var l=localStorage.getItem('tenvora_lang');if(l)setLang(l);})();
+function goBack(e){if(e)e.preventDefault();var r=sessionStorage.getItem('tenvora_return_url');if(r){try{var t=new URL(r,location.href);if(t.pathname.endsWith('index.html'))sessionStorage.setItem('tenvora_restore_scroll_main',sessionStorage.getItem('tenvora_return_scroll')||'0');location.href=t.href;return}catch(e){}}location.href='index.html'}
+function getRedirectTarget(){return new URLSearchParams(location.search).get('redirect')||'app/index.html'}
+function continueToApp(e){if(e)e.preventDefault();smartRedirect()}
+var API_BASE='/api';
+function setClientUser(u){if(!u)return;localStorage.setItem('tenvora_user',JSON.stringify({id:u.id,name:u.name,email:u.email,provider:u.provider||'email'}));if(rememberChecked)localStorage.setItem('tenvora_remember','true');else localStorage.removeItem('tenvora_remember')}
+function clearClientUser(){localStorage.removeItem('tenvora_user');localStorage.removeItem('tenvora_remember')}
+function toggleTheme(){currentTheme=currentTheme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',currentTheme);document.getElementById('themeIcon').textContent=currentTheme==='dark'?'🌙':'☀️';localStorage.setItem('tenvora_theme',currentTheme)}
+function toggleLangDropdown(){document.getElementById('langDropdown').classList.toggle('active')}
+document.addEventListener('click',function(e){if(!e.target.closest('.lang-dd'))document.getElementById('langDropdown').classList.remove('active')});
+function setLang(l){currentLang=l;document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';if(l==='ar')document.body.style.fontFamily="'Noto Sans Arabic','Inter',sans-serif";else if(l==='zh')document.body.style.fontFamily="'Noto Sans SC','Inter',sans-serif";else document.body.style.fontFamily="'Inter',sans-serif";var f={en:'🇺🇸',ar:'🇪🇬',zh:'🇨🇳'};document.getElementById('langFlag').textContent=f[l];document.querySelectorAll('.lang-item').forEach(function(o){o.classList.remove('active')});var a=document.querySelector(".lang-item[onclick=\"setLang('"+l+"')\"]");if(a)a.classList.add('active');var t=T[l];document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.dataset.i18n;if(t[k]){if(k.indexOf('_html')>-1)el.innerHTML=t[k];else el.textContent=t[k]}});document.getElementById('mascotSpeech').innerHTML=t.mascot_default;document.getElementById('langDropdown').classList.remove('active');localStorage.setItem('tenvora_lang',l)}
+function showPanel(n){['loginPanel','signupPanel','resetPanel'].forEach(function(id){var el=document.getElementById(id);el.classList.remove('panel-visible');el.classList.add('panel-hidden')});var tgt=document.getElementById(n+'Panel');setTimeout(function(){tgt.classList.remove('panel-hidden');tgt.classList.add('panel-visible')},80);var t=T[currentLang],ms=document.getElementById('mascotSpeech');if(n==='signup')ms.innerHTML='🎊 '+t.signup_subtitle;else if(n==='reset')ms.innerHTML='🔑 '+t.reset_subtitle;else ms.innerHTML=t.mascot_default}
+function pokeMascot(){pokeCount++;var t=T[currentLang],msgs=[t.mascot_poke1,t.mascot_poke2,t.mascot_poke3];var emojis=['🚀','😂','😤','🤯','🎉','🤪','🦄'];document.getElementById('mascotSpeech').textContent=msgs[(pokeCount-1)%msgs.length];document.getElementById('mascot').textContent=emojis[pokeCount%emojis.length]}
+document.getElementById('emailInput').addEventListener('focus',function(){document.getElementById('mascotSpeech').textContent='Typing... ⌨️'});
+document.getElementById('passwordInput').addEventListener('focus',function(){document.getElementById('mascot').textContent='🙈';document.getElementById('mascotSpeech').textContent=T[currentLang].mascot_password});
+document.getElementById('passwordInput').addEventListener('blur',function(){document.getElementById('mascot').textContent='🚀'});
+function togglePassword(){var i=document.getElementById('passwordInput'),b=document.getElementById('passToggle');if(i.type==='password'){i.type='text';b.textContent='🙈'}else{i.type='password';b.textContent='👁️'}}
+function togglePasswordField(id,btn){var i=document.getElementById(id);if(i.type==='password'){i.type='text';btn.textContent='🙈'}else{i.type='password';btn.textContent='👁️'}}
+document.getElementById('passwordInput').addEventListener('input',function(e){checkStrength(e.target.value,'passStrength','strText',['str1','str2','str3','str4'])});
+document.getElementById('signupPassInput').addEventListener('input',function(e){checkStrength(e.target.value,'signupPassStrength','suStrText',['su_str1','su_str2','su_str3','su_str4'])});
+function checkStrength(v,cid,tid,bids){var c=document.getElementById(cid),t=document.getElementById(tid),bs=bids.map(function(id){return document.getElementById(id)});var tr=T[currentLang];if(!v){t.textContent='';t.className='pass-str-text';bs.forEach(function(b){b.className='pass-str-bar'});return}var s=0;if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;bs.forEach(function(b){b.className='pass-str-bar'});t.className='pass-str-text';if(s<=1){bs[0].classList.add('weak');t.classList.add('weak');t.textContent=tr.str_weak}else if(s<=2){bs[0].classList.add('med');bs[1].classList.add('med');t.classList.add('med');t.textContent=tr.str_medium}else if(s<=3){bs[0].classList.add('strong');bs[1].classList.add('strong');bs[2].classList.add('strong');t.classList.add('strong');t.textContent=tr.str_strong}else{bs.forEach(function(b){b.classList.add('strong')});t.classList.add('strong');t.textContent=tr.str_very_strong}}
+function toggleRemember(){rememberChecked=!rememberChecked;document.getElementById('rememberCheck').classList.toggle('on',rememberChecked)}
+function isValidEmail(e){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+function showError(iid,eid){document.getElementById(iid).style.borderColor='var(--er)';document.getElementById(eid).classList.add('show');setTimeout(function(){document.getElementById(iid).style.borderColor='';document.getElementById(eid).classList.remove('show')},3500)}
+function showToast(msg,type){var existing=document.querySelectorAll('.toast');existing.forEach(function(e){e.remove()});var t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transform='translateY(-12px)';setTimeout(function(){t.remove()},300)},3500)}
+function smartRedirect(){var target=getRedirectTarget();location.href=target}
+function handleGoogleSignIn(){document.getElementById('mascot').textContent='🧠';document.getElementById('mascotSpeech').textContent=T[currentLang].mascot_google}
+function handleEmailSignIn(){var email=document.getElementById('emailInput').value.trim(),pw=document.getElementById('passwordInput').value,t=T[currentLang],btn=document.getElementById('submitBtn');if(!email||!pw){showToast(t.toast_fill);return}if(!isValidEmail(email)){showError('emailInput','emailError');showToast(t.toast_invalid_email);return}if(pw.length<8){showError('passwordInput','passError');return}btn.classList.add('loading')}
+function handleSignUp(){var name=document.getElementById('nameInput').value.trim(),email=document.getElementById('signupEmailInput').value.trim(),pw=document.getElementById('signupPassInput').value,t=T[currentLang],btn=document.getElementById('signupBtn');if(!name){showError('nameInput','nameError');return}if(!email||!isValidEmail(email)){showError('signupEmailInput','signupEmailError');showToast(t.toast_invalid_email);return}if(pw.length<8){showToast(t.toast_fill);return}btn.classList.add('loading')}
+function handleReset(){var email=document.getElementById('resetEmailInput').value.trim(),t=T[currentLang],btn=document.getElementById('resetBtn');if(!email||!isValidEmail(email)){showError('resetEmailInput','resetEmailError');showToast(t.toast_invalid_email);return}btn.classList.add('loading')}
+function signOut(){}
+function checkExistingSession(){return}
+document.addEventListener('keydown',function(e){if(e.key==='Enter'){var lp=document.getElementById('loginPanel'),sp=document.getElementById('signupPanel'),rp=document.getElementById('resetPanel');if(lp.classList.contains('panel-visible')&&lp.style.display!=='none')handleEmailSignIn();else if(sp.classList.contains('panel-visible'))handleSignUp();else if(rp.classList.contains('panel-visible'))handleReset()}if(e.key==='Escape')goBack()});
+(function(){var rem=localStorage.getItem('tenvora_remember'),u=localStorage.getItem('tenvora_user');if(rem&&u){var d=JSON.parse(u);if(d.email){var ei=document.getElementById('emailInput');if(ei)ei.value=d.email;rememberChecked=true;document.getElementById('rememberCheck').classList.add('on')}}})();
+(function(){document.addEventListener('contextmenu',function(e){e.preventDefault()});document.addEventListener('selectstart',function(e){if(!(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))e.preventDefault()});document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&'ijck'.indexOf(k)>-1)||(e.ctrlKey&&'usp'.indexOf(k)>-1)){e.preventDefault();e.stopPropagation()}})})();
+</script>
+<script src="supabase.bundle.js"></script>
+<script type="module">
+import { supabase } from './supabase-config.js';
+import { setupPageFX, goWithTransition } from './ui-effects.js';
+import { getProfile, syncLocalUser, clearLocalUser, getRedirectTarget, buildOnboardingUrl, setRememberPreference } from './supabase-app.js';
+
+const urlParams = new URLSearchParams(window.location.search);
+const oauthCode = urlParams.get('code');
+if (oauthCode) {
+  try { await supabase.auth.exchangeCodeForSession(oauthCode); } catch (e) { console.error(e); }
+  finally { const u = new URL(location.href); ['code','state','scope','authuser','prompt'].forEach(k=>u.searchParams.delete(k)); history.replaceState({},'',u.pathname+(u.search||'')+u.hash); }
+}
+
+const emailInput = document.getElementById('emailInput');
+const passwordInput = document.getElementById('passwordInput');
+const signupNameInput = document.getElementById('nameInput');
+const signupEmailInput = document.getElementById('signupEmailInput');
+const signupPassInput = document.getElementById('signupPassInput');
+const resetEmailInput = document.getElementById('resetEmailInput');
+
+function rememberState(){return document.getElementById('rememberCheck')?.classList.contains('on')}
+function getDisplayName(u,p){return p?.full_name||u?.user_metadata?.full_name||u?.user_metadata?.name||u?.email?.split('@')[0]||'User'}
+function buttonHtml(b){if(!b)return'';b.dataset.dh=b.dataset.dh||b.innerHTML;return b.dataset.dh}
+function markSuccess(b,t='✓'){if(!b)return;b.classList.remove('loading');b.classList.add('success');b.innerHTML='<span style="position:relative;z-index:1">'+t+'</span>'}
+function restoreBtn(b){if(!b)return;b.classList.remove('loading','success');b.innerHTML=buttonHtml(b)}
+async function resolveDest(u){var r=getRedirectTarget('app/index.html'),p=await getProfile(u.id);if(!p?.username||!p?.full_name)return buildOnboardingUrl(r);syncLocalUser(u,p);return r}
+var __redir=false;
+window.smartRedirect=async function(){if(__redir)return;__redir=true;var{data}=await supabase.auth.getSession();var u=data?.session?.user;if(!u){location.replace('index.html');return}location.replace(await resolveDest(u))};
+window.checkExistingSession=async function(){var{data}=await supabase.auth.getSession();var u=data?.session?.user;if(!u){clearLocalUser();return}var p=await getProfile(u.id);syncLocalUser(u,p);await window.smartRedirect()};
+window.signOut=async function(){await supabase.auth.signOut();clearLocalUser();localStorage.removeItem('tenvora_remember');document.getElementById('welcomeBanner')?.classList.remove('show');var lp=document.getElementById('loginPanel');if(lp)lp.style.display='block';showToast(T[currentLang]?.toast_signout||'Signed out','info')};
+window.handleEmailSignIn=async function(){var email=emailInput?.value.trim(),pw=passwordInput?.value||'',rem=rememberState(),btn=document.getElementById('submitBtn'),t=T[currentLang];if(!email||!pw){showToast(t?.toast_fill||'Fill fields');return}buttonHtml(btn);btn?.classList.add('loading');try{var{data,error}=await supabase.auth.signInWithPassword({email,password:pw});if(error)throw error;setRememberPreference(email,rem);markSuccess(btn);showToast(t?.toast_login_ok||'Success');setTimeout(()=>{window.smartRedirect()},800)}catch(e){restoreBtn(btn);showToast(e.message||'Failed')}};
+window.handleSignUp=async function(){var name=signupNameInput?.value.trim(),email=signupEmailInput?.value.trim(),pw=signupPassInput?.value||'',btn=document.getElementById('signupBtn'),t=T[currentLang];if(!name||!email||!pw){showToast(t?.toast_fill||'Fill fields');return}buttonHtml(btn);btn?.classList.add('loading');try{var{data,error}=await supabase.auth.signUp({email,password:pw,options:{data:{full_name:name}}});if(error)throw error;if(data.session){syncLocalUser(data.session.user,null);setRememberPreference(email,true);markSuccess(btn,'✓ Created!');showToast(t?.toast_signup_ok||'Created');setTimeout(()=>{window.smartRedirect()},800)}else{restoreBtn(btn);showToast('Check email to confirm.')}}catch(e){restoreBtn(btn);showToast(e.message||'Failed')}};
+window.handleReset=async function(){var email=resetEmailInput?.value.trim(),btn=document.getElementById('resetBtn'),t=T[currentLang];if(!email){showToast('Enter email');return}buttonHtml(btn);btn?.classList.add('loading');try{var{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/auth/reset-password/index.html'});if(error)throw error;markSuccess(btn,'✓ Sent!');showToast(t?.toast_reset_ok||'Sent');setTimeout(()=>{showPanel('login')},1000)}catch(e){restoreBtn(btn);showToast(e.message||'Failed')}};
+window.handleGoogleSignIn=async function(){var btn=document.getElementById('googleSignInBtn'),t=T[currentLang];buttonHtml(btn);btn?.classList.add('loading');try{var redirect=getRedirectTarget('app/index.html');var rTo=location.origin+'/login.html?redirect='+encodeURIComponent(redirect);var{error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:rTo}});if(error)throw error;showToast(t?.mascot_google||'Redirecting...')}catch(e){restoreBtn(btn);showToast(e.message||'Failed')}};
+supabase.auth.onAuthStateChange(async(ev,session)=>{var u=session?.user||null;if(!u){clearLocalUser();return}var p=await getProfile(u.id);syncLocalUser(u,p);if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')setTimeout(()=>{window.smartRedirect()},200)});
+if(new URLSearchParams(window.location.search).get('logout')!=='1'){
+await window.checkExistingSession();
+}else{
+clearLocalUser();
+history.replaceState({},'',location.pathname);
+}
+</script>
+</body></html>

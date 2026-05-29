@@ -1,0 +1,78 @@
+# 💪 نظام Tenvora القوي — Instagram + Facebook + فريق تسويق ذكي
+
+أعدت بناء نظام الربط والنشر بالكامل ليكون أقوى ما يمكن لعائلة **Meta** (Instagram + Facebook)،
+مع **فريق تسويق رقمي بالذكاء الاصطناعي** متعدد الوكلاء. **تم اختباره فعلياً ونجح ✅**.
+
+---
+
+## ما الجديد والأقوى
+
+### 1) محرك Meta موحّد (`lib/meta.js`)
+- **تسجيل دخول واحد يربط Instagram + Facebook معاً** (نفس OAuth).
+- صلاحيات كاملة: نشر، تعليقات، رسائل، تحليلات (insights).
+- **تجديد تلقائي للتوكن** قبل انتهائه (لا انقطاع).
+- نشر احترافي:
+  - **Instagram:** Reels (فيديو) + صور، مع متابعة حالة المعالجة.
+  - **Facebook:** فيديو + صور + منشورات نصية على الصفحة.
+- **رد عام + رسالة خاصة (DM)** على المعلّقين.
+
+### 2) فريق التسويق الذكي (`lib/marketing-team.js`)
+متعدد الوكلاء، مبني على أفضل ممارسات التسويق العالمية:
+- 🧠 **الاستراتيجي** — الزاوية + رؤية الجمهور + الهدف + نوع الـ CTA.
+- 🎣 **كاتب الـ Hook** — جملة توقف التمرير في أول ثانيتين (+ خيارات A/B).
+- 🎬 **كاتب السيناريو** — مشهد بمشهد (بدون موسيقى، voiceover فقط).
+- ✍️ **كاتب الإعلان** — كابشن + هاشتاجات مناسبة للمنصة.
+- 🎨 **المخرج الفني** — ستايل بصري + prompt فيديو لـ Veo.
+- 💬 **مدير المجتمع** — ردود تحويلية على التعليقات/الرسائل.
+- 📅 **مخطّط أسبوعي** — تقويم محتوى متكامل بزوايا متنوعة.
+
+### 3) العامل (`worker.js`) — 6 خطوات كل دقيقة
+توليد → متابعة Veo → نشر → سحب التعليقات → رد آلي → تجديد التوكن.
+كله محكوم بصلاحيات الباقة.
+
+---
+
+## التشغيل على Netlify
+
+### ملفات SQL (نفّذها بالترتيب على Supabase)
+1. `SUPABASE_ALL_IN_ONE.sql`
+2. `SUPABASE_AI_PLATFORM.sql`
+3. `SUPABASE_PLANS_REFRESH.sql`
+4. `SUPABASE_REALTIME_PATCH.sql`
+5. `SUPABASE_META_PLATFORMS.sql`  ← الجديد (Instagram + Facebook)
+
+### متغيرات البيئة في Netlify (Environment variables)
+```
+SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+GEMINI_API_KEY, AI_VIDEO_API_KEY, AI_VIDEO_PROVIDER=veo
+META_APP_ID, META_APP_SECRET
+GEMINI_TEXT_MODEL=gemini-2.5-flash
+GEMINI_VIDEO_MODEL=veo-3.0-generate-001
+```
+
+### رابط OAuth في Meta (مهم)
+في **Facebook Login → Valid OAuth Redirect URIs** أضف:
+```
+https://اسم-موقعك.netlify.app/oauth/meta/callback
+```
+
+### الصلاحيات المطلوبة في تطبيق Meta
+أضف هذه الـ products/permissions: **Instagram Graph API**, **Facebook Login**,
+والصلاحيات: `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`,
+`pages_show_list`, `pages_manage_posts`, `pages_manage_engagement`, `pages_read_engagement`.
+
+---
+
+## كيف يربط العميل حساباته
+1. استوديو AI → القنوات → **اربط** (Instagram أو Facebook — أي زر).
+2. تسجيل دخول فيسبوك مرة واحدة → يوافق.
+3. **يُربط تلقائياً:** صفحة فيسبوك + حساب إنستجرام المرتبط بها معاً ✅.
+
+---
+
+## ⚠️ ملاحظات Meta (قيود المنصة، لا الكود)
+- التطبيق في **وضع التطوير** الآن → يعمل على حسابك (وحسابات Testers).
+- لإتاحته لكل العملاء: **App Review + Business Verification** (مجاني، يأخذ وقتاً).
+- إنستجرام يجب أن يكون **Business/Creator** مرتبطاً بصفحة فيسبوك.
+
+## 🔒 جدّد مفاتيحك (ظهرت في المحادثة): Gemini, Meta secret, Supabase service_role.

@@ -1,0 +1,61 @@
+/**
+ * app-server.js — Tenvora ALL-IN-ONE server (real system)
+ * ─────────────────────────────────────────────────────────────
+ * One command runs everything:
+ *   • Serves the whole website (static files)
+ *   • Real Instagram OAuth (/oauth/instagram/start + /callback)
+ *   • Runs the AI worker (Gemini + Veo + Instagram) in the background
+ *
+ * No legacy DATABASE_URL / JWT needed — everything uses Supabase.
+ *
+ * Run:  cd backend && npm run app
+ * Env:  PORT (default 3000), APP_ORIGIN, SUPABASE_*, GEMINI_*, META_*
+ */
+
+'use strict';
+
+const path = require('path');
+const express = require('express');
+const dotenv = require('dotenv');
+
+// Load backend/.env regardless of where we start from
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
+
+const oauthRoutes = require('./routes/oauth');
+
+const PORT = Number(process.env.PORT || 3000);
+const ROOT = path.resolve(__dirname, '..', '..'); // project root (contains index.html)
+
+const app = express();
+app.disable('x-powered-by');
+
+// Real OAuth routes (Instagram live)
+app.use('/oauth', oauthRoutes);
+
+// Health check
+app.get('/api/health', (req, res) => res.json({ ok: true, ts: Date.now() }));
+
+// Serve the whole website
+app.use(express.static(ROOT, { extensions: ['html'] }));
+
+// SPA-style fallback to home for unknown non-file routes
+app.get('*', (req, res) => {
+  if (req.path.includes('.')) return res.status(404).send('Not found');
+  res.sendFile(path.join(ROOT, 'index.html'));
+});
+
+app.listen(PORT, () => {
+  console.log('────────────────────────────────────────────');
+  console.log(`  Tenvora running:  http://localhost:${PORT}`);
+  console.log(`  Open the site:    http://localhost:${PORT}/index.html`);
+  console.log(`  Instagram OAuth:  http://localhost:${PORT}/oauth/instagram/start`);
+  console.log('────────────────────────────────────────────');
+
+  // Start the AI worker in the background (real Gemini + Veo + Instagram)
+  try {
+    const { startWorker } = require('./ai/worker');
+    startWorker(Number(process.env.WORKER_INTERVAL_MS) || 30000);
+  } catch (e) {
+    console.warn('[tenvora-ai] worker not started:', e.message);
+  }
+});

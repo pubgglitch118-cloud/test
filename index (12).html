@@ -1,0 +1,40 @@
+const path = require('path');
+const dotenv = require('dotenv');
+
+dotenv.config({ path: path.resolve(process.cwd(), 'backend/.env') });
+dotenv.config();
+
+function required(name, fallback = '') {
+  const value = process.env[name] ?? fallback;
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value;
+}
+
+function asBool(value, fallback = false) {
+  if (value == null) return fallback;
+  return ['1', 'true', 'yes', 'on'].includes(String(value).toLowerCase());
+}
+
+const env = {
+  NODE_ENV: process.env.NODE_ENV || 'development',
+  PORT: Number(process.env.PORT || 3000),
+  APP_ORIGIN: process.env.APP_ORIGIN || 'http://localhost:3000',
+  DATABASE_URL: required('DATABASE_URL'),
+  JWT_ACCESS_SECRET: required('JWT_ACCESS_SECRET'),
+  JWT_REFRESH_SECRET: required('JWT_REFRESH_SECRET'),
+  ACCESS_TOKEN_TTL: process.env.ACCESS_TOKEN_TTL || '15m',
+  REFRESH_TOKEN_TTL: process.env.REFRESH_TOKEN_TTL || '30d',
+  ACCESS_COOKIE_NAME: process.env.ACCESS_COOKIE_NAME || 'tenvora_access',
+  REFRESH_COOKIE_NAME: process.env.REFRESH_COOKIE_NAME || 'tenvora_refresh',
+  COOKIE_SECURE: asBool(process.env.COOKIE_SECURE, false),
+  COOKIE_SAME_SITE: process.env.COOKIE_SAME_SITE || 'lax',
+  GOOGLE_CLIENT_ID: required('GOOGLE_CLIENT_ID'),
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || '',
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL || 'tenvora@tenvora.online'
+};
+
+env.IS_PRODUCTION = env.NODE_ENV === 'production';
+
+module.exports = { env };

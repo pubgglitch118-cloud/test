@@ -1,0 +1,185 @@
+# 🔑 كيف تحصل على كل مفاتيح الـ API لمشروع Tenvora
+
+دليل عملي خطوة بخطوة. رتّبتها من **الأسهل/الأهم** إلى الأصعب.
+بعد حصولك على أي مفتاح، ضعه في ملف `backend/.env` (انسخه من `backend/.env.example`).
+
+> 🔒 قاعدة ذهبية: **كل المفاتيح السرّية (Secret) توضع في `backend/.env` على الخادم فقط**،
+> ولا تُكتب أبداً في ملفات الواجهة (frontend). أرسلها لي وأنا أربطها في الخادم بأمان.
+
+---
+
+## 1) Supabase — (الأهم، مجاني، 3 دقائق) ✅
+
+تحتاج قيمتين فقط للـ worker:
+
+1. ادخل [supabase.com](https://supabase.com) → افتح مشروعك.
+2. اذهب إلى **Project Settings ⚙️ → API**.
+3. انسخ:
+   - **Project URL** → ضعه في `SUPABASE_URL`
+   - مفتاح **service_role** (الموجود تحت "Project API keys"، اضغط *Reveal*) → ضعه في
+     `SUPABASE_SERVICE_ROLE_KEY`
+
+> ⚠️ مفتاح `service_role` خطير جداً (يتجاوز كل الحماية). للخادم فقط — لا تضعه في المتصفح إطلاقاً.
+
+**القيم في .env:**
+```
+SUPABASE_URL=https://xxxxxxxx.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...
+```
+
+---
+
+## 2) مزوّد فيديو الـ AI — (مجاني وجودة عالية) 🎬
+
+أنت طلبت **مجاني وبجودة عالية**. أمامك خياران ممتازان مجانيان:
+
+### الخيار (أ) — Google Veo عبر Google AI Studio (الأسهل، الموصى به)
+أفضل جودة مجانية حالياً مع حصة يومية متجددة [1](https://aivideobootcamp.com/blog/free-ai-video-tools-2026/).
+1. ادخل [aistudio.google.com](https://aistudio.google.com) بحساب Google.
+2. من القائمة اضغط **Get API key → Create API key**.
+3. انسخ المفتاح → ضعه في `AI_VIDEO_API_KEY` واضبط `AI_VIDEO_PROVIDER=veo`.
+
+```
+AI_VIDEO_PROVIDER=veo
+AI_VIDEO_API_KEY=AIza...
+```
+
+### الخيار (ب) — Wan / Open-Source (مجاني 100% وغير محدود، يحتاج كرت شاشة)
+نموذج **Wan** مفتوح المصدر يعمل محلياً على كرت NVIDIA (10GB+ VRAM) بجودة 1080p
+ودون أي تكلفة لكل فيديو [2](https://www.capcut.com/resource/open-source-ai-video-generator). مناسب لو عندك سيرفر بكرت شاشة قوي.
+
+### الخيار (ج) — البرمجي (يعمل الآن بدون أي مفتاح)
+نظامك مضبوط افتراضياً على `AI_VIDEO_PROVIDER=programmatic` — ينتج فيديوهات بصيغة
+HTML→MP4 بدون مفتاح وبدون تكلفة. لتفعيل الإخراج الفعلي شغّل داخل `backend`:
+`npm i hyperframes`.
+
+> 🎵🚫 في كل الخيارات: **بدون موسيقى** (مفروض في محرك الفيديو).
+
+---
+
+## 3) YouTube (رفع/نشر الفيديوهات) — مجاني 🟥
+
+تحتاج إنشاء **OAuth Client** من Google Cloud (نفس حساب Google):
+
+1. ادخل [console.cloud.google.com](https://console.cloud.google.com) → أنشئ **مشروعاً جديداً**.
+2. **APIs & Services → Library** → ابحث عن **YouTube Data API v3** → اضغط **Enable** [3](https://blog.nonstopio.com/how-to-upload-videos-to-youtube-using-oauth-client-in-google-cloud-7caeeff6a88c).
+3. **APIs & Services → OAuth consent screen**:
+   - اختر **External** → املأ اسم التطبيق وبريدك.
+   - أضف بريدك في **Test users**.
+   - في **Scopes** أضف: `https://www.googleapis.com/auth/youtube.upload`
+4. **APIs & Services → Credentials → Create Credentials → OAuth client ID**:
+   - النوع: **Web application**.
+   - **Authorized redirect URI:** `https://نطاقك/oauth/youtube/callback`
+5. انسخ **Client ID** و **Client Secret**.
+
+```
+YOUTUBE_CLIENT_ID=xxxx.apps.googleusercontent.com
+YOUTUBE_CLIENT_SECRET=GOCSPX-xxxx
+```
+
+> ملاحظة: حساب الخدمة (Service Account) **لا** يصلح لرفع فيديوهات يوتيوب — يجب استخدام
+> OAuth بحساب صاحب القناة الحقيقي [4](https://stackoverflow.com/questions/79678380/how-to-authorize-a-google-service-account-to-upload-videos-via-youtube-data-api). نظامنا يتعامل مع هذا تلقائياً عبر تدفّق OAuth.
+
+---
+
+## 4) Instagram (النشر + الرد) — عبر Meta 🟪
+
+> يتطلب: حساب Instagram **Business أو Creator** مرتبط بصفحة فيسبوك [5](https://dev.to/superface/getting-started-with-instagram-api-the-setup-2mhi).
+
+**التحضير:**
+1. حوّل حساب إنستجرامك إلى **Professional (Business/Creator)** من إعدادات إنستجرام (مجاني).
+2. أنشئ **صفحة فيسبوك** واربط حساب إنستجرام بها (Page → Settings → Linked accounts).
+
+**إنشاء التطبيق:**
+1. ادخل [developers.facebook.com](https://developers.facebook.com) → **My Apps → Create App**.
+2. اختر نوع **Business** → أدخل الاسم والبريد.
+3. أضف منتج **Instagram Graph API** (اضغط Set up) + **Facebook Login for Business** [6](https://www.youtube.com/watch?v=BuF9g9_QC04).
+4. من **App settings → Basic** انسخ **App ID** و **App secret**.
+5. أضف الصلاحيات (Permissions): `instagram_basic`, `instagram_content_publish`,
+   `pages_show_list`, `pages_read_engagement` (ولرسائل الـ DM تحتاج مراجعة *Advanced Access* من Meta) [7](https://www.reddit.com/r/webdev/comments/1l91sjj/getting_started_with_instagram_graph_api_tips/).
+
+```
+META_APP_ID=xxxxxxxxxxxx
+META_APP_SECRET=xxxxxxxxxxxxxxxx
+```
+
+> ℹ️ توكنات إنستجرام قصيرة العمر (ساعة)، ويتم تحويلها تلقائياً إلى **طويلة العمر (60 يوماً)**
+> ويجدّدها الخادم تلقائياً قبل انتهائها [7](https://www.reddit.com/r/webdev/comments/1l91sjj/getting_started_with_instagram_graph_api_tips/). نظامنا مجهّز لذلك.
+
+---
+
+## 5) TikTok (نشر الفيديوهات) — الأصعب (يحتاج مراجعة) 🎵
+
+1. ادخل [developers.tiktok.com](https://developers.tiktok.com) وسجّل **بحساب بريد عمل/شركة**
+   (الحسابات الشخصية غير مؤهّلة لـ Content Posting API) [8](https://www.tokportal.com/learn/tiktok-content-posting-api-developer-guide).
+2. **Manage apps → Create app**.
+3. أضف منتج **Content Posting API**.
+4. انسخ **Client Key** و **Client Secret**.
+5. اطلب الصلاحيات (Scopes): `video.upload`, `video.publish`, `user.info.basic`
+   — مع **وصف مفصّل لحالة الاستخدام** (تيك توك تراجعها يدوياً) [8](https://www.tokportal.com/learn/tiktok-content-posting-api-developer-guide).
+6. أضف Redirect URI: `https://نطاقك/oauth/tiktok/callback`
+
+```
+TIKTOK_CLIENT_KEY=xxxxxxxx
+TIKTOK_CLIENT_SECRET=xxxxxxxx
+```
+
+> ⏳ موافقة تيك توك قد تأخذ بعض الوقت. ابدأ بها مبكراً. التوكن صالح 24 ساعة ويُجدّد
+> تلقائياً عبر refresh_token (سنة) [9](https://developers.tiktok.com/doc/oauth-user-access-token-management).
+
+---
+
+## 6) (اختياري) HeyGen — أفاتار يتحدّث 🧑‍💼
+لو أردت فيديوهات بأفاتار بشري بدل البرمجي:
+1. ادخل [heygen.com](https://www.heygen.com) → خطة مجانية متاحة [10](https://www.heygen.com/).
+2. **Settings → API** → أنشئ مفتاحاً.
+```
+AI_VIDEO_PROVIDER=heygen
+HEYGEN_API_KEY=xxxx
+```
+
+---
+
+## ✅ بعد ما تجمع المفاتيح
+
+أرسلها لي (أو ضعها في `backend/.env`)، وأنا:
+- أربط نقاط الـ OAuth الحقيقية لكل منصة (callbacks).
+- أفعّل النشر الحقيقي بدل المحاكاة بضبط `SOCIAL_LIVE=1`.
+- أربط مزوّد الفيديو الذي اخترته.
+
+### ترتيب الأولوية المقترح للبدء:
+1. **Supabase** (دقائق) → النظام يشتغل كامل فوراً.
+2. **مزوّد الفيديو** (Veo مجاني) → يبدأ إنتاج الفيديوهات فعلياً.
+3. **YouTube** ثم **Instagram** → النشر التلقائي.
+4. **TikTok** (يحتاج مراجعة، ابدأه مبكراً).
+
+> 💡 نصيحة: ابدأ بمنصة واحدة (يوتيوب مثلاً) لتجربة النشر كامل، ثم أضف الباقي.
+
+---
+
+## الملخص — كل المفاتيح في مكان واحد (`backend/.env`)
+```
+# Supabase (إلزامي)
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+
+# فيديو AI (Veo مجاني موصى به)
+AI_VIDEO_PROVIDER=veo
+AI_VIDEO_API_KEY=
+HEYGEN_API_KEY=
+
+# نشر حقيقي (1 = مفعّل، فارغ = محاكاة)
+SOCIAL_LIVE=
+
+# YouTube
+YOUTUBE_CLIENT_ID=
+YOUTUBE_CLIENT_SECRET=
+
+# Instagram (Meta)
+META_APP_ID=
+META_APP_SECRET=
+
+# TikTok
+TIKTOK_CLIENT_KEY=
+TIKTOK_CLIENT_SECRET=
+```
